@@ -9,6 +9,7 @@
 <meta property="og:title" content="Манчкин · Трекер стола"><meta property="og:description" content="Уровни, бонусы и журнал партии. Друзья следят по QR-коду или ссылке.">
 <meta property="og:type" content="website"><meta name="color-scheme" content="dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚔️%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Neucha&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -383,6 +384,15 @@ body.spectating .mut{opacity:.5;filter:saturate(.55)}
 body.spectating .mut:hover{transform:none;filter:saturate(.55)}
 body.spectating .mine .mut:not([data-a=move]):not([data-a=del]){opacity:1;filter:none}
 .pcard.mine{box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(232,181,58,.35)}
+.fxrow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 2px;border-bottom:1px dashed rgba(0,0,0,.18)}
+.fxrow .fxd{font-size:11px;color:var(--ink2)}
+.fxadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.fxadd input{flex:1;min-width:120px}
+.sh-buy{margin-left:6px}
+.mxrow input{flex:1;min-width:0}
+.sttab{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.sttab th,.sttab td{padding:6px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+.sttab th:first-child,.sttab td:first-child{text-align:left}
 .wholist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .wholist .newopt{display:flex;align-items:center;gap:10px;text-align:left}
 .wholist .dot{width:14px;height:14px;border-radius:50%;flex:none}
@@ -429,6 +439,7 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
   <span class="chip" id="livePill" data-a="pill-live" title="Статус трансляции">🎲 За столом</span>
   <span class="sp"></span>
   <button class="btn icon" id="btnMute" data-a="mute" title="Звук вкл/выкл">🔊</button>
+  <button class="btn icon" data-a="stats-open" title="Итоги партии">📊</button>
   <button class="btn icon" data-a="set-open" title="Настройки">⚙️</button>
   <button class="btn icon" data-a="new-open" title="Новая игра">↺</button>
   <button class="btn gold" id="btnShare" data-a="share">📤 <span class="bl">Поделиться</span></button>
@@ -498,6 +509,8 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
         <div class="crow"><label>Помощник</label><select id="cHelper" class="mut" data-f="helper"></select></div>
         <div class="crow"><label>За победу</label><span class="stp"><button class="mut" data-a="m-reward" data-d="-1">−</button><b id="mRewardV">1</b><button class="mut" data-a="m-reward" data-d="1">+</button></span>
           <label style="width:auto">💰</label><span class="stp"><button class="mut" data-a="m-treasure" data-d="-1">−</button><b id="mTreasureV">2</b><button class="mut" data-a="m-treasure" data-d="1">+</button></span></div>
+        <div id="mExtra"></div>
+        <button class="btn sm mut" data-a="m-add" style="width:100%;margin:2px 0 8px">👾 ＋ Бродячий монстр</button>
         <div class="vsrow">
           <div class="side"><b id="cHeroTotal">0</b><small>ГЕРОИ</small></div>
           <div class="vs">VS</div>
@@ -613,6 +626,7 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
     <div class="setrow"><div class="st"><b>🧪 Авто-сброс разовых бонусов</b><small>Зелья обнуляются после победы или смывки</small></div><label class="sw"><input type="checkbox" id="setAreset" data-f="areset"><i></i></label></div>
     <div class="setrow"><div class="st"><b>🔊 Звуки</b><small>Кубик, левелапы, фанфары победы</small></div><label class="sw"><input type="checkbox" id="setSound" data-f="snd"><i></i></label></div>
     <div class="setrow"><div class="st"><b>💡 Подсказки способностей</b><small>Памятки рас и классов на карточках</small></div><label class="sw"><input type="checkbox" id="setHints" data-f="hints"><i></i></label></div>
+    <div class="setrow"><div class="st"><b>☀️ Экран не гаснет</b><small>Телефон не засыпает, пока открыт трекер</small></div><label class="sw"><input type="checkbox" id="setWake" data-f="wake"><i></i></label></div>
     <div class="setrow"><div class="st"><b>⚡ Быстрый режим</b><small>Минимум анимаций — для слабых устройств</small></div><label class="sw"><input type="checkbox" id="setFast" data-f="fast"><i></i></label></div>
   </div>
 </div>
@@ -643,6 +657,17 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
     <div class="frow"><label>Раса</label><select id="addRace"></select></div>
     <div class="frow"><label>Класс</label><select id="addCls"></select></div>
     <button class="btn gold mut" data-a="add-save" style="width:100%;margin-top:6px">⚔️ В отряд!</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="modal" id="mStats" hidden>
+  <div class="scrim" data-a="modal-x"></div>
+  <div class="mcard">
+    <button class="m-x" data-a="modal-x">✕</button>
+    <h3>📊 Итоги партии</h3>
+    <p class="sub" id="statsSub"></p>
+    <div id="statsBody"></div>
   </div>
 </div>
 
@@ -723,10 +748,18 @@ function opts(map,cur){return Object.entries(map).map(([k,v])=>{const label=Arra
 
 /* ================= STATE ================= */
 let S,role='host',myPid=null;
-let prefs={sound:true,fast:false,hints:true,areset:true,sort:'order',coach:false};
+let prefs={wake:true,sound:true,fast:false,hints:true,areset:true,sort:'order',coach:false};
 const UI={search:'',selectMode:false,selected:new Set(),sheetId:null,itemsOpen:new Set(),rolling:false,diceHist:[],diceVal:5,winShown:null,undo:[],toastN:0,toastFns:{},addG:'m',addC:PAL[0],hosting:false,hostCode:null,conns:new Map(),peer:null,conn:null,peerGen:0,roomCode:null,liveLost:false,bcLive:false,snapTime:null,snapRoom:null,link:'',orderTimer:null,lastDeny:0,dragId:null,shareTab:'link',fleeing:false};
 function itemBonus(p){return p.items.filter(i=>i.on).reduce((s,i)=>s+i.bonus,0)}
-function strength(p){return p.level+itemBonus(p)+p.temp}
+function fxBonus(p){return (p.fx||[]).reduce((s,f)=>s+f.val,0)}
+function strength(p){return p.level+itemBonus(p)+p.temp+fxBonus(p)}
+function mTotal(){return S.combat.lvl+S.combat.bonus+S.combat.extra.reduce((s,x)=>s+x.lvl,0)}
+function fleeBonus(p){return (p.race==='elf'?1:0)+(p.flee||0)}
+function maxLvl(){return winLevel()-1}
+function fmtDur(ms){const m=Math.max(0,Math.round(ms/60000));return m<60?m+' мин':Math.floor(m/60)+' ч '+String(m%60).padStart(2,'0')+' мин'}
+const FXDUR={combat:'до конца боя',turn:'до конца хода',perm:'пока не снимут'};
+function combat0(){return {name:'Гарпистки',lvl:4,bonus:0,helperId:null,reward:1,treasure:2,extra:[]}}
+function endCombat(ps){ps.forEach(p=>{if(p)p.fx=p.fx.filter(f=>f.dur!=='combat')});S.combat.extra=[]}
 function winLevel(){return S.epic?20:10}
 function cur(){return S.players.find(p=>p.id===S.turnId)||S.players[0]||null}
 function turnIdx(){const i=S.players.findIndex(p=>p.id===S.turnId);return i<0?0:i}
@@ -748,7 +781,7 @@ function seed(){
     mk('Грымза','m','dwarf','thief',5,PAL[3],[['Мифрильная броня',3,'armor',1],['Бензопила кровавого расчленения',3,'hand2',1]]),
     mk('Лютик','m','halfling','cleric',2,PAL[6],[['Шлем отваги',1,'head',0],['Кинжал измены',3,'hand1',0]])];
   return {v:1,rev:1,updatedAt:t,epic:false,round:3,turnId:ps[1].id,phase:0,winnerId:null,
-    combat:{name:'Гарпистки',lvl:4,bonus:0,helperId:null,reward:1,treasure:2},
+    combat:combat0(),
     players:ps,
     log:[
       {t:t-2*60000,i:'➡️',h:'Ход переходит к <b style="color:#4d8fd6">Ольге</b> · раунд 3'},
@@ -759,8 +792,8 @@ function seed(){
 }
 function migrate(raw){
   const d=seed(),s=(raw&&typeof raw==='object')?raw:{};
-  const out={v:1,rev:+s.rev||1,updatedAt:+s.updatedAt||Date.now(),epic:!!s.epic,round:clamp(+s.round||1,1,999),phase:clamp(+s.phase||0,0,3),winnerId:null,
-    combat:{name:String(s.combat?.name??'Гарпистки').slice(0,32),lvl:clamp(+s.combat?.lvl||1,1,30),bonus:clamp(+s.combat?.bonus||0,-20,40),helperId:s.combat?.helperId||null,reward:clamp(+s.combat?.reward||1,1,5),treasure:clamp(+s.combat?.treasure??2,0,10)},
+  const out={v:1,startedAt:+s.startedAt||Date.now(),rev:+s.rev||1,updatedAt:+s.updatedAt||Date.now(),epic:!!s.epic,round:clamp(+s.round||1,1,999),phase:clamp(+s.phase||0,0,3),winnerId:null,
+    combat:{name:String(s.combat?.name??'Гарпистки').slice(0,32),lvl:clamp(+s.combat?.lvl||1,1,30),bonus:clamp(+s.combat?.bonus||0,-20,40),helperId:s.combat?.helperId||null,reward:clamp(+s.combat?.reward||1,1,5),treasure:clamp(+s.combat?.treasure??2,0,10),extra:(Array.isArray(s.combat?.extra)?s.combat.extra:[]).slice(0,5).map(x=>({id:String(x?.id||uid()),name:String(x?.name||'Монстр').slice(0,32),lvl:clamp(+x?.lvl||1,1,30)}))},
     players:[],log:[]};
   const seen=new Set();
   (Array.isArray(s.players)?s.players:[]).slice(0,12).forEach(p=>{
@@ -769,7 +802,9 @@ function migrate(raw){
     out.players.push({id,name:String(p.name||'Герой').slice(0,24)||'Герой',gender:p.gender==='f'?'f':'m',
       race:RACES[p.race]?p.race:'human',cls:CLASSES[p.cls]?p.cls:'none',
       level:clamp(+p.level||1,1,out.epic?20:10),color:PAL.includes(p.color)?p.color:PAL[out.players.length%8],
-      temp:clamp(+p.temp||0,-20,30),
+      temp:clamp(+p.temp||0,-20,30),flee:clamp(+p.flee||0,-3,6),gold:clamp(Math.round(+p.gold||0),0,99900),
+      fx:(Array.isArray(p.fx)?p.fx:[]).slice(0,10).map(x=>({id:String(x?.id||uid()),name:String(x?.name||'Эффект').slice(0,32),val:clamp(+x?.val||0,-10,10),dur:FXDUR[x?.dur]?x.dur:'perm'})),
+      st:{k:Math.max(0,+p.st?.k||0),h:Math.max(0,+p.st?.h||0),f:Math.max(0,+p.st?.f||0),x:Math.max(0,+p.st?.x||0)},
       items:(Array.isArray(p.items)?p.items:[]).slice(0,20).map(i=>({id:String(i.id||uid()),name:String(i.name||'Шмотка').slice(0,40),bonus:clamp(+i.bonus||0,-5,15),slot:SLOTS[i.slot]?i.slot:'none',big:!!i.big,on:i.on!==false}))});
   });
   out.turnId=out.players.some(p=>p.id===s.turnId)?s.turnId:(out.players[0]?.id||null);
@@ -821,18 +856,18 @@ function guestAct(p,fn,o){const top=S.log[0];fn();const logs=[];for(const l of S
   renderAll(o.structural);if(o.snd&&snd[o.snd])snd[o.snd]();return true}
 function hostPatch(conn,d){const i=S.players.findIndex(x=>x.id===conn.claim);if(i<0||!d.p||d.p.id!==conn.claim)return;
   const np=migrate({epic:S.epic,players:[d.p]}).players[0];if(!np)return;np.id=conn.claim;np.color=S.players[i].color;
-  if(np.level>=winLevel()&&S.players[i].level<winLevel()&&!S.winnerId)np.level=winLevel()-1;
-  const up=np.level>S.players[i].level;S.players[i]=np;
+  if(np.level>=winLevel()&&S.players[i].level<winLevel()&&!S.winnerId)np.level=maxLvl();
+  const up=np.level>S.players[i].level;np.st=S.players[i].st;S.players[i]=np;
   (Array.isArray(d.log)?d.log:[]).slice(-5).forEach(l=>{if(l&&l.h&&!/побеждает в партии/.test(l.h))addLog(String(l.i||'•').slice(0,4),cleanH(l.h))});
   if(np.level>=winLevel()&&!S.winnerId){S.winnerId=np.id;addLog('🏆',`${pname(np)} побеждает в партии!`)}
   S.rev++;S.updatedAt=Date.now();save();renderAll(true);bcast();if(up){snd.up();levelFx(np,true)}else snd.tick()}
 function hostAdd(conn,d){const q=d.p||{};if(S.players.length>=12){try{conn.send({type:'claimed',pid:null,err:'Максимум 12 героев за столом!'})}catch(e){}return}
   const used=new Set(S.players.map(p=>p.color));
-  const p={id:uid(),name:String(q.name||'Герой').trim().slice(0,24)||'Герой',gender:q.gender==='f'?'f':'m',race:RACES[q.race]?q.race:'human',cls:CLASSES[q.cls]?q.cls:'none',level:1,color:PAL.includes(q.color)&&!used.has(q.color)?q.color:(PAL.find(c=>!used.has(c))||PAL[0]),temp:0,items:[]};
+  const p={id:uid(),name:String(q.name||'Герой').trim().slice(0,24)||'Герой',gender:q.gender==='f'?'f':'m',race:RACES[q.race]?q.race:'human',cls:CLASSES[q.cls]?q.cls:'none',level:1,color:PAL.includes(q.color)&&!used.has(q.color)?q.color:(PAL.find(c=>!used.has(c))||PAL[0]),temp:0,items:[],flee:0,gold:0,fx:[],st:{k:0,h:0,f:0,x:0}};
   S.players.push(p);if(!S.turnId)S.turnId=p.id;conn.claim=p.id;addLog('👤',`${pname(p)} вступает в подземелье!`);
   S.rev++;S.updatedAt=Date.now();save();renderAll(true);bcast();snd.coin();try{conn.send({type:'claimed',pid:p.id})}catch(e){}
   toast(esc(p.name)+' присоединяется со своего телефона!',{icon:'📱',tone:'ok'})}
-function gainLevel(p,n,why){const old=p.level;p.level=clamp(old+n,1,winLevel());if(p.level===old)return false;addLog(n>0?'🎉':'💀',`${pname(p)} ${n>0?'получает':'теряет'} ${Math.abs(p.level-old)} ур. → <b>${p.level}</b>${why?' · '+esc(why):''}`);if(p.level>=winLevel()&&!S.winnerId){S.winnerId=p.id;addLog('🏆',`${pname(p)} побеждает в партии!`)}return true}
+function gainLevel(p,n,why,kill){const old=p.level;p.level=clamp(old+n,1,Math.max(old,kill?winLevel():maxLvl()));if(p.level===old)return false;addLog(n>0?'🎉':'💀',`${pname(p)} ${n>0?'получает':'теряет'} ${Math.abs(p.level-old)} ур. → <b>${p.level}</b>${why?' · '+esc(why):''}`);if(p.level>=winLevel()&&!S.winnerId){S.winnerId=p.id;addLog('🏆',`${pname(p)} побеждает в партии!`)}return true}
 function levelFx(p,up){const card=$(`.pcard[data-id="${p.id}"]`);if(card){const b=$('.lvl-num b',card);if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}if(up){const r=$('.shield',card).getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16,5)}}}
 
 /* ================= SYNC ================= */
@@ -912,7 +947,7 @@ function syncItems(p){
     if(p.items.length){const e=$('.iempty',box);e&&e.remove()}
   });
 }
-function badgesHTML(p){let h='';const hu=handsUsed(p);if(hu>2)h+=`<span class="wbadge" title="Занято рук больше двух — снимите лишнее или сыграйте Читку">🖐 ${hu}/2</span>`;const bc=bigCount(p);if(bc>1&&p.race!=='dwarf')h+=`<span class="wbadge" title="Больших шмоток больше одной (дварфу можно)">📦 ${bc}/1</span>`;return h}
+function badgesHTML(p){let h=(p.fx||[]).map(x=>`<span class="wbadge" style="filter:hue-rotate(150deg)" title="${esc(x.name)} · ${FXDUR[x.dur]}">✨ ${x.val>0?'+':''}${x.val}</span>`).join('');const hu=handsUsed(p);if(hu>2)h+=`<span class="wbadge" title="Занято рук больше двух — снимите лишнее или сыграйте Читку">🖐 ${hu}/2</span>`;const bc=bigCount(p);if(bc>1&&p.race!=='dwarf')h+=`<span class="wbadge" title="Больших шмоток больше одной (дварфу можно)">📦 ${bc}/1</span>`;return h}
 function buildCard(p){
   const el=document.createElement('article');el.className='pcard';el.dataset.id=p.id;el.style.setProperty('--pc',p.color);
   el.innerHTML=`
@@ -965,13 +1000,13 @@ function updateCard(el,p,lead){
   if(document.activeElement!==rs)rs.value=p.race;if(document.activeElement!==cs)cs.value=p.cls;
   $('.lvl-num b',el).textContent=p.level;
   $('.lvlbtn.minus',el).disabled=p.level<=1;
-  $('.lvlbtn:not(.minus)',el).disabled=p.level>=winLevel();
+  $('.lvlbtn:not(.minus)',el).disabled=p.level>=maxLvl();
   const pips=$('.pips',el),wl=winLevel();
   if(pips.children.length!==wl)pips.innerHTML='<i></i>'.repeat(wl);
   Array.from(pips.children).forEach((d,i)=>d.classList.toggle('on',i<p.level));
   const ib=itemBonus(p);
   $('.snum',el).textContent='⚔ '+strength(p);
-  $('.sbrk',el).textContent=`ур ${p.level} + шмот ${ib>=0?ib:'('+ib+')'}${p.temp?' + разовое '+p.temp:''}`;
+  $('.sbrk',el).textContent=`ур ${p.level} + шмот ${ib>=0?ib:'('+ib+')'}${p.temp?' + разовое '+p.temp:''}${fxBonus(p)?' + эффекты '+fxBonus(p):''}`;
   $('.tv',el).textContent=p.temp;
   $('.icnt',el).textContent='· '+p.items.length;
   $('.tot',el).textContent=(ib>=0?'+':'')+ib;
@@ -1090,7 +1125,9 @@ function renderSide(){
   $('#mRewardV').textContent=S.combat.reward;$('#mTreasureV').textContent=S.combat.treasure;
   const hs=$('#cHelper');
   if(document.activeElement!==hs){hs.innerHTML='<option value="">Без помощника</option>'+S.players.filter(p=>!a||p.id!==a.id).map(p=>`<option value="${p.id}"${p.id===S.combat.helperId?' selected':''}>${esc(p.name)} · ⚔${strength(p)}${p.race==='elf'?' 🧝':''}</option>`).join('')}
-  const pt=(a?strength(a):0)+(h?strength(h):0),mt=S.combat.lvl+S.combat.bonus;
+  const pt=(a?strength(a):0)+(h?strength(h):0),mt=mTotal();
+  const mx=$('#mExtra');if(!mx.contains(document.activeElement))mx.innerHTML=S.combat.extra.map(x=>`<div class="crow mxrow"><label>👾</label><input type="text" class="mut" data-f="mx-name" data-x="${x.id}" value="${esc(x.name)}" maxlength="32"><span class="stp"><button class="mut" data-a="mx-lvl" data-x="${x.id}" data-d="-1">−</button><b>${x.lvl}</b><button class="mut" data-a="mx-lvl" data-x="${x.id}" data-d="1">+</button></span><button class="btn sm mut" data-a="mx-del" data-x="${x.id}" title="Убрать">✕</button></div>`).join('');
+  $('[data-a="m-add"]').disabled=S.combat.extra.length>=5;
   $('#cHeroTotal').textContent=pt;$('#cMonTotal').textContent=mt;
   const v=$('#cVerdict'),winBtn=$('#btnCombatWin');
   if(!a){v.className='verdict idle';v.textContent='Добавьте героев — и в бой!';winBtn.disabled=true}
@@ -1155,6 +1192,24 @@ function renderSheet(){
           <button class="rst mut" data-a="temp0" data-id="${p.id}">↺</button>
         </div>
       </div>
+      <div class="sh-sec">Смывка и золото</div>
+      <div class="temprow">🏃 Бонус к смывке
+        <span class="stp lite"><button class="mut" data-a="flee-b" data-id="${p.id}" data-d="-1">−</button><b class="sh-fl">0</b><button class="mut" data-a="flee-b" data-id="${p.id}" data-d="1">+</button></span>
+        <small class="sh-fltot"></small>
+      </div>
+      <div class="temprow">💰 Голды
+        <span class="stp lite"><button class="mut" data-a="gold" data-id="${p.id}" data-d="-100">−</button><b class="sh-gold">0</b><button class="mut" data-a="gold" data-id="${p.id}" data-d="100">+</button></span>
+        <button class="btn sm gold mut sh-buy" data-a="buy-lvl" data-id="${p.id}">⬆ Уровень за 1000</button>
+      </div>
+      <div class="temprow"><small class="sh-hf"></small></div>
+      <div class="sh-sec">Эффекты и проклятия</div>
+      <div class="sh-fx"></div>
+      <div class="fxadd" data-fxbox="${p.id}" data-v="1">
+        <input type="text" class="mut" data-f="fx-name" maxlength="32" placeholder="Зелье, проклятие…">
+        <span class="stp lite"><button class="mut" data-a="fx-val" data-d="-1">−</button><b class="fxv">+1</b><button class="mut" data-a="fx-val" data-d="1">+</button></span>
+        <select class="mut" data-f="fx-dur">${opts(FXDUR,'combat')}</select>
+        <button class="btn sm gold mut" data-a="fx-add" data-id="${p.id}">＋</button>
+      </div>
       <div class="sh-sec">Шмотки <span class="sh-badges"></span></div>
       ${itemsEditorHTML(p)}
       <div class="sh-sec">Способности</div>
@@ -1172,13 +1227,17 @@ function renderSheet(){
   const rs=$('select[data-f="p-race"]',body),cs=$('select[data-f="p-cls"]',body);
   if(document.activeElement!==rs)rs.value=p.race;if(document.activeElement!==cs)cs.value=p.cls;
   $('.sh-lvl',body).textContent=p.level;
-  $('.lvlbtn.minus',body).disabled=p.level<=1;$('.lvlbtn:not(.minus)',body).disabled=p.level>=winLevel();
+  $('.lvlbtn.minus',body).disabled=p.level<=1;$('.lvlbtn:not(.minus)',body).disabled=p.level>=maxLvl();
   const pips=$('.sh-pips',body),wl=winLevel();
   if(pips.children.length!==wl)pips.innerHTML='<i></i>'.repeat(wl);
   Array.from(pips.children).forEach((d,i)=>d.classList.toggle('on',i<p.level));
   const ib=itemBonus(p);
   $('.sh-str',body).textContent='⚔ '+strength(p);
-  $('.sh-brk',body).textContent=`ур ${p.level} + шмот ${ib}${p.temp?' + разовое '+p.temp:''}`;
+  $('.sh-brk',body).textContent=`ур ${p.level} + шмот ${ib}${p.temp?' + разовое '+p.temp:''}${fxBonus(p)?' + эффекты '+fxBonus(p):''}`;
+  $('.sh-fl',body).textContent=(p.flee>0?'+':'')+p.flee;$('.sh-fltot',body).textContent=`смывка с ${Math.max(1,5-fleeBonus(p))}+`;
+  $('.sh-gold',body).textContent=p.gold;$('.sh-buy',body).disabled=p.gold<1000||p.level>=maxLvl()||!canEditP(p);
+  $('.sh-hf',body).textContent=p.race==='halfling'?'🍀 Хафлинг: раз в ход продаёт одну шмотку за двойную цену.':'';
+  $('.sh-fx',body).innerHTML=p.fx.map(x=>`<div class="fxrow"><b style="flex:1">✨ ${esc(x.name)}</b><b>${x.val>0?'+':''}${x.val}</b><span class="fxd">${FXDUR[x.dur]}</span><button class="idel mut" data-a="fx-del" data-id="${p.id}" data-fx="${x.id}" title="Снять">✕</button></div>`).join('')||'<div class="fxd" style="font-size:12px;color:var(--ink2)">Нет активных эффектов.</div>';
   $('.sh-tv',body).textContent=p.temp;
   $('.sh-badges',body).innerHTML=badgesHTML(p);
   syncItems(p);
@@ -1191,6 +1250,7 @@ function renderAll(structural){
   renderHeader();renderBanner();renderWinner();renderTrack();renderCards(structural);renderSide();renderLog();renderBulk();renderSheet();
   $('#coach').hidden=prefs.coach;
   if(!$('#mShare').hidden)renderShareLive();
+  if(!$('#mStats').hidden)renderStats();
   checkWin();
 }
 function checkWin(){
@@ -1199,7 +1259,7 @@ function checkWin(){
     const p=S.players.find(x=>x.id===S.winnerId);
     if(p){$('#winName').innerHTML=`<span style="color:${p.color}">${esc(p.name)}</span>`;
       $('#winText').textContent=`достигает ${winLevel()} уровня и выходит из подземелья, набитого сокровищами!`;
-      $('#winStats').innerHTML=`<span><b>⚔ ${strength(p)}</b>сила</span><span><b>${p.items.length}</b>шмоток</span><span><b>${S.round}</b>раундов</span>`;
+      $('#winStats').innerHTML=`<span><b>⚔ ${strength(p)}</b>сила</span><span><b>${p.items.length}</b>шмоток</span><span><b>${fmtDur(Date.now()-S.startedAt)}</b>в игре</span><span><b>${p.st.k}</b>убито</span><span><b>${S.round}</b>раундов</span>`;
       openModal('mWin');bigConfetti();snd.win()}
   }
   if(!S.winnerId)UI.winShown=null;
@@ -1238,7 +1298,9 @@ function copyText(txt,msg){
 }
 
 /* ================= MODALS / SHEET ================= */
-function openModal(id){closeModals();$('#'+id).hidden=false;if(id==='mShare'){refreshLink();renderShareLive();switchTab(UI.hosting||role!=='host'?'live':'link')}if(id==='mSettings'){$('#setEpic').checked=S.epic;$('#setAreset').checked=prefs.areset;$('#setSound').checked=prefs.sound;$('#setHints').checked=prefs.hints;$('#setFast').checked=prefs.fast;$('input[data-f="epic"]').disabled=!canEdit()}if(id==='mAdd')prepAdd();if(id==='mWho')$('#whoList').innerHTML=S.players.map(p=>`<button class="newopt" data-a="who-pick" data-id="${p.id}"><span class="dot" style="background:${p.color}"></span><b style="flex:1">${esc(p.name)}${p.id===myPid?' ✓':''}</b><small>ур. ${p.level} · ${RACES[p.race][1]}</small></button>`).join('')||'<div class="note">За столом пока никого — создайте героя.</div>'}
+function renderStats(){$('#statsSub').textContent=`Идёт ${fmtDur(Date.now()-S.startedAt)} · раунд ${S.round}`;
+  $('#statsBody').innerHTML=S.players.length?`<table class="sttab"><tr><th>Герой</th><th title="Уровень">Ур</th><th title="Убито монстров">⚔️</th><th title="Помог в бою">🤝</th><th title="Удачных смывок">🏃</th><th title="Попался">💀</th></tr>${[...S.players].sort((a,b)=>b.level-a.level||b.st.k-a.st.k).map(p=>`<tr><td>${pname(p)}</td><td>${p.level}</td><td>${p.st.k}</td><td>${p.st.h}</td><td>${p.st.f}</td><td>${p.st.x}</td></tr>`).join('')}</table>`:'<div class="note">За столом пока никого.</div>'}
+function openModal(id){closeModals();$('#'+id).hidden=false;if(id==='mStats')renderStats();if(id==='mShare'){refreshLink();renderShareLive();switchTab(UI.hosting||role!=='host'?'live':'link')}if(id==='mSettings'){$('#setEpic').checked=S.epic;$('#setAreset').checked=prefs.areset;$('#setSound').checked=prefs.sound;$('#setHints').checked=prefs.hints;$('#setFast').checked=prefs.fast;$('#setWake').checked=prefs.wake;$('input[data-f="epic"]').disabled=!canEdit()}if(id==='mAdd')prepAdd();if(id==='mWho')$('#whoList').innerHTML=S.players.map(p=>`<button class="newopt" data-a="who-pick" data-id="${p.id}"><span class="dot" style="background:${p.color}"></span><b style="flex:1">${esc(p.name)}${p.id===myPid?' ✓':''}</b><small>ур. ${p.level} · ${RACES[p.race][1]}</small></button>`).join('')||'<div class="note">За столом пока никого — создайте героя.</div>'}
 function closeModals(){$$('.modal').forEach(m=>m.hidden=true)}
 function openSheet(id){UI.sheetId=id;$('#sheetBody').dataset.pid='';$('#sheetScrim').hidden=false;$('#sheet').hidden=false;renderSheet()}
 function closeSheet(){UI.sheetId=null;$('#sheetScrim').hidden=true;$('#sheet').hidden=true}
@@ -1274,43 +1336,46 @@ function doFlee(){
   if(!canEdit())return deny();
   const a=cur();if(!a||UI.fleeing)return;
   const h=S.players.find(p=>p.id===S.combat.helperId&&p.id!==a.id);
-  const queue=h?[a,h]:[a];
+  const mons=[S.combat.name,...S.combat.extra.map(x=>x.name)];
+  const queue=[];[a,h].filter(Boolean).forEach(p=>mons.forEach(m=>queue.push([p,m])));
   UI.fleeing=true;renderSide();
   const out=$('#fleeOut');out.innerHTML='';
   let allOk=true;
   (function step(i){
     if(i>=queue.length){
       UI.fleeing=false;
-      act(()=>{if(prefs.areset){a.temp=0;if(h)h.temp=0}addLog(allOk?'🏃':'💀',allOk?`Все сбежали от «${esc(S.combat.name)}»!`: `Не всем удалось сбежать от «${esc(S.combat.name)}» — применяйте Неприятность!`)});
+      act(()=>{if(prefs.areset){a.temp=0;if(h)h.temp=0}endCombat([a,h]);addLog(allOk?'🏃':'💀',allOk?`Все сбежали от ${mons.map(m=>'«'+esc(m)+'»').join(' и ')}!`:`Не всем удалось сбежать — применяйте Неприятность!`)});
       if(!allOk){out.innerHTML+='<div class="bad">💀 Провал! Примените Неприятность монстра вручную.</div>';snd.bad()}
       renderSide();return}
-    const p=queue[i];
+    const [p,m]=queue[i];
     rollDice(v=>{
-      const need=p.race==='elf'?4:5,ok=v>=need;if(!ok)allOk=false;
-      out.innerHTML+=`<div class="${ok?'ok':'bad'}">${esc(p.name)}: 🎲 ${v} ${p.race==='elf'?'(эльфу нужно 4+)':'(нужно 5+)'} — ${ok?'сбежал! 🏃':'ПОПАЛСЯ! 💀'}</div>`;
-      act(()=>addLog(ok?'🏃':'💀',`${pname(p)} ${ok?'сбегает':'не сбегает'} от «${esc(S.combat.name)}» · 🎲 ${v}`));
+      const b=fleeBonus(p),ok=v+b>=5;if(!ok)allOk=false;
+      out.innerHTML+=`<div class="${ok?'ok':'bad'}">${esc(p.name)}${mons.length>1?' от «'+esc(m)+'»':''}: 🎲 ${v}${b?(b>0?' +':' ')+b:''} (нужно 5+) — ${ok?'сбежал! 🏃':'ПОПАЛСЯ! 💀'}</div>`;
+      act(()=>{if(ok)p.st.f++;else p.st.x++;addLog(ok?'🏃':'💀',`${pname(p)} ${ok?'сбегает':'не сбегает'} от «${esc(m)}» · 🎲 ${v}${b?(b>0?'+':'')+b:''}`)});
       setTimeout(()=>step(i+1),650)})
   })(0);
 }
 function combatWin(){
   const a=cur();if(!a)return;
   const h=S.players.find(p=>p.id===S.combat.helperId&&p.id!==a.id);
-  const pt=strength(a)+(h?strength(h):0),mt=S.combat.lvl+S.combat.bonus;
+  const pt=strength(a)+(h?strength(h):0),mt=mTotal();
   const tie=pt===mt,warrior=a.cls==='warrior'||(h&&h.cls==='warrior');
   if(!(pt>mt||(tie&&warrior))){toast('Сначала победите монстра силой!',{icon:'⚔️',tone:'bad'});return}
   act(()=>{
-    addLog('⚔️',`${pname(a)}${h?' и '+pname(h):''} побеждают «${esc(S.combat.name)}» (${pt} vs ${mt}) · +${S.combat.reward} ур., 💰${S.combat.treasure}`);
-    gainLevel(a,S.combat.reward,'победа над «'+S.combat.name+'»');
+    const nm=[S.combat.name,...S.combat.extra.map(x=>x.name)].map(n=>'«'+esc(n)+'»').join(' и ');
+    addLog('⚔️',`${pname(a)}${h?' и '+pname(h):''} побеждают ${nm} (${pt} vs ${mt}) · +${S.combat.reward} ур., 💰${S.combat.treasure}`);
+    a.st.k+=1+S.combat.extra.length;if(h)h.st.h++;
+    gainLevel(a,S.combat.reward,'победа над «'+S.combat.name+'»',true);
     if(h&&h.race==='elf')gainLevel(h,1,'помощь эльфа');
     if(prefs.areset){a.temp=0;if(h)h.temp=0}
-    S.phase=2;
+    endCombat([a,h]);S.phase=2;
   },{snd:'up'});
   levelFx(a,true);if(h&&h.race==='elf')levelFx(h,true);
   $('#fleeOut').innerHTML='';
 }
 function passTurn(){
   if(!S.players.length)return;
-  act(()=>{const i=(turnIdx()+1)%S.players.length;if(i===0)S.round++;S.turnId=S.players[i].id;S.phase=0;addLog('➡️',`Ход переходит к ${pname(S.players[i])} · раунд ${S.round}`)},{snd:'whoosh'});
+  act(()=>{S.players.forEach(p=>{const n=p.fx.length;p.fx=p.fx.filter(f=>f.dur!=='turn');if(p.fx.length<n)addLog('✨',`${pname(p)}: эффекты «до конца хода» сняты`)});const i=(turnIdx()+1)%S.players.length;if(i===0)S.round++;S.turnId=S.players[i].id;S.phase=0;addLog('➡️',`Ход переходит к ${pname(S.players[i])} · раунд ${S.round}`)},{snd:'whoosh'});
   $('#fleeOut').innerHTML='';
 }
 
@@ -1320,9 +1385,9 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,id=t.dataset.id,d=+t.dataset.d||0;
   switch(a){
-    case 'lvl':{const p=findP(id);if(!p)break;const up=d>0;if(up&&p.level>=winLevel())break;if(!up&&p.level<=1)break;
+    case 'lvl':{const p=findP(id);if(!p)break;const up=d>0;if(up&&p.level>=maxLvl()){toast(`${winLevel()}-й уровень — только за убийство монстра!`,{icon:'⚔️'});break}if(!up&&p.level<=1)break;
       act(()=>gainLevel(p,d),{pid:p.id,snd:up?'up':'down'});levelFx(p,up);break}
-    case 'bb-plus':{const p=cur();if(!p)break;if(p.level>=winLevel())break;act(()=>gainLevel(p,1),{pid:p.id,snd:'up'});levelFx(p,true);break}
+    case 'bb-plus':{const p=cur();if(!p)break;if(p.level>=maxLvl()){toast(`${winLevel()}-й уровень — только за убийство монстра!`,{icon:'⚔️'});break}act(()=>gainLevel(p,1),{pid:p.id,snd:'up'});levelFx(p,true);break}
     case 'temp':{const p=findP(id);if(!p)break;act(()=>{p.temp=clamp(p.temp+d,-20,30)},{pid:p.id,snd:'tick'});break}
     case 'temp0':{const p=findP(id);if(!p||!p.temp)break;act(()=>{p.temp=0},{pid:p.id,snd:'tick'});break}
     case 'gender':{const p=findP(id);if(!p)break;act(()=>{p.gender=p.gender==='m'?'f':'m';addLog('🔄',`${pname(p)} теперь ${p.gender==='m'?'мужчина ♂':'женщина ♀'}` )},{pid:p.id,snd:'tick'});break}
@@ -1365,7 +1430,7 @@ document.addEventListener('click',e=>{
     case 'add-save':{if(isGuest()){const name=$('#addName').value.trim().slice(0,24)||'Герой';try{UI.conn.send({type:'add',p:{name,gender:UI.addG,race:$('#addRace').value,cls:$('#addCls').value,color:UI.addC}})}catch(e){}closeModals();toast('Отправили ведущему…',{icon:'📱'});break}
       if(!canEdit()){deny();break}if(S.players.length>=12){toast('Максимум 12 героев за столом!',{icon:'⚠️',tone:'bad'});break}
       const name=$('#addName').value.trim().slice(0,24)||'Герой';
-      act(()=>{const p={id:uid(),name,gender:UI.addG,race:$('#addRace').value,cls:$('#addCls').value,level:1,color:UI.addC,temp:0,items:[]};S.players.push(p);if(!S.turnId)S.turnId=p.id;addLog('👤',`${pname(p)} вступает в подземелье!`)},{structural:true,snd:'coin'});
+      act(()=>{const p={id:uid(),name,gender:UI.addG,race:$('#addRace').value,cls:$('#addCls').value,level:1,color:UI.addC,temp:0,items:[],flee:0,gold:0,fx:[],st:{k:0,h:0,f:0,x:0}};S.players.push(p);if(!S.turnId)S.turnId=p.id;addLog('👤',`${pname(p)} вступает в подземелье!`)},{structural:true,snd:'coin'});
       closeModals();toast(esc(name)+' в отряде!',{icon:'🛡',tone:'ok'});break}
     case 'phase':act(()=>{S.phase=clamp(+t.dataset.phase,0,3)},{snd:'tick'});break;
     case 'next-phase':if(!S.players.length)break;if(S.phase===3)passTurn();else act(()=>{S.phase++},{snd:'tick'});break;
@@ -1373,6 +1438,19 @@ document.addEventListener('click',e=>{
     case 'dice':rollDice();break;
     case 'flee':doFlee();break;
     case 'cwin':combatWin();break;
+    case 'm-add':act(()=>{if(S.combat.extra.length<5){S.combat.extra.push({id:uid(),name:'Бродячий монстр',lvl:1});S.phase=1;addLog('👾','В бой вмешивается бродячий монстр!')}},{snd:'whoosh'});break;
+    case 'mx-lvl':{const x=S.combat.extra.find(m=>m.id===t.dataset.x);if(x)act(()=>{x.lvl=clamp(x.lvl+d,1,30)},{snd:'tick'});break}
+    case 'mx-del':act(()=>{S.combat.extra=S.combat.extra.filter(m=>m.id!==t.dataset.x)},{snd:'tick'});break;
+    case 'flee-b':{const p=findP(id);if(p)act(()=>{p.flee=clamp(p.flee+d,-3,6)},{pid:p.id,snd:'tick'});break}
+    case 'gold':{const p=findP(id);if(p)act(()=>{p.gold=clamp(p.gold+d,0,99900)},{pid:p.id,snd:'coin'});break}
+    case 'buy-lvl':{const p=findP(id);if(!p||p.gold<1000)break;if(p.level>=maxLvl()){toast(`${winLevel()}-й уровень нельзя купить — только убить монстра!`,{icon:'⚔️'});break}
+      act(()=>{p.gold-=1000;gainLevel(p,1,'куплен за 1000 голдов')},{pid:p.id,snd:'up'});levelFx(p,true);break}
+    case 'fx-val':{const box=t.closest('[data-fxbox]');if(!box)break;const v=clamp(+box.dataset.v+d,-10,10);box.dataset.v=v;$('.fxv',box).textContent=(v>0?'+':'')+v;break}
+    case 'fx-add':{const p=findP(id),box=t.closest('[data-fxbox]');if(!p||!box)break;const name=($('input[data-f="fx-name"]',box).value.trim()||'Эффект').slice(0,32),val=+box.dataset.v,dur=$('select[data-f="fx-dur"]',box).value;
+      if(p.fx.length>=10){toast('Не больше 10 эффектов на героя.',{icon:'⚠️',tone:'bad'});break}
+      if(act(()=>{p.fx.push({id:uid(),name,val,dur});addLog('✨',`${pname(p)}: «${esc(name)}» ${val>0?'+':''}${val} · ${FXDUR[dur]}`)},{pid:p.id,snd:'coin'})){$('input[data-f="fx-name"]',box).value=''}break}
+    case 'fx-del':{const p=findP(id);if(!p)break;const x=p.fx.find(f=>f.id===t.dataset.fx);if(x)act(()=>{p.fx=p.fx.filter(f=>f!==x);addLog('✨',`${pname(p)}: «${esc(x.name)}» снято`)},{pid:p.id,snd:'tick'});break}
+    case 'stats-open':openModal('mStats');break;
     case 'm-lvl':act(()=>{S.combat.lvl=clamp(S.combat.lvl+d,1,30)},{snd:'tick'});break;
     case 'm-bonus':act(()=>{S.combat.bonus=clamp(S.combat.bonus+d,-20,40)},{snd:'tick'});break;
     case 'm-reward':act(()=>{S.combat.reward=clamp(S.combat.reward+d,1,5)},{snd:'tick'});break;
@@ -1395,10 +1473,10 @@ document.addEventListener('click',e=>{
     case 'set-open':openModal('mSettings');break;
     case 'new-open':openModal('mNew');break;
     case 'new-keep':{const idx=pushUndo('новая партия');
-      act(()=>{S.players.forEach(p=>{p.level=1;p.temp=0;p.items=[]});S.round=1;S.phase=0;S.winnerId=null;S.turnId=S.players[0]?.id||null;S.combat={name:'Гарпистки',lvl:4,bonus:0,helperId:null,reward:1,treasure:2};S.log=[];addLog('🎲','Новая партия! Все герои снова 1 уровня.')},{structural:true,snd:'whoosh'});
+      act(()=>{S.players.forEach(p=>{p.level=1;p.temp=0;p.items=[];p.flee=0;p.gold=0;p.fx=[];p.st={k:0,h:0,f:0,x:0}});S.startedAt=Date.now();S.round=1;S.phase=0;S.winnerId=null;S.turnId=S.players[0]?.id||null;S.combat=combat0();S.log=[];addLog('🎲','Новая партия! Все герои снова 1 уровня.')},{structural:true,snd:'whoosh'});
       closeModals();$('#mWin').hidden=true;undoToast('Начата новая партия.',idx);break}
     case 'new-wipe':{const idx=pushUndo('чистый стол');
-      act(()=>{S.players=[];S.round=1;S.phase=0;S.winnerId=null;S.turnId=null;S.combat={name:'Гарпистки',lvl:4,bonus:0,helperId:null,reward:1,treasure:2};S.log=[];addLog('🧹','Стол очищен. Ждём новых героев.')},{structural:true,snd:'whoosh'});
+      act(()=>{S.players=[];S.startedAt=Date.now();S.round=1;S.phase=0;S.winnerId=null;S.turnId=null;S.combat=combat0();S.log=[];addLog('🧹','Стол очищен. Ждём новых героев.')},{structural:true,snd:'whoosh'});
       closeModals();$('#mWin').hidden=true;UI.selected.clear();closeSheet();undoToast('Стол очищен.',idx);break}
     case 'win-x':$('#mWin').hidden=true;break;
     case 'win-epic':act(()=>{S.epic=true;S.winnerId=null;addLog('🐉','Эпическая партия! Победа теперь на 20 уровне.')},{structural:true,snd:'whoosh'});$('#mWin').hidden=true;toast('Эпик включён — гонка до 20!',{icon:'🐉',tone:'ok'});break;
@@ -1434,8 +1512,10 @@ document.addEventListener('change',e=>{
     case 'item-preset':{const box=t.closest('[data-add]');if(!box||t.value==='')break;const pr=IPRESETS[+t.value];
       $('input[data-f="new-item-name"]',box).value=pr[0];box.dataset.bonus=pr[1];$('.abv',box).textContent=pr[1];
       $('select[data-f="new-item-slot"]',box).value=pr[2];$('input[data-f="new-item-big"]',box).checked=!!pr[3];snd.tick();break}
+    case 'mx-name':{const x=S.combat.extra.find(m=>m.id===t.dataset.x);if(x)act(()=>{x.name=t.value.trim().slice(0,32)||'Монстр'});break}
+    case 'wake':prefs.wake=t.checked;savePrefs();wake();break;
     case 'm-name':act(()=>{S.combat.name=t.value.trim().slice(0,32)||'Монстр'});break;
-    case 'm-preset':{if(t.value==='')break;const pr=MPRESETS[+t.value];act(()=>{S.combat.name=pr[0];S.combat.lvl=pr[1];S.combat.bonus=0;S.phase=1},{snd:'whoosh'});$('#fleeOut').innerHTML='';t.value='';break}
+    case 'm-preset':{if(t.value==='')break;const pr=MPRESETS[+t.value];act(()=>{S.combat.name=pr[0];S.combat.lvl=pr[1];S.combat.bonus=0;S.combat.extra=[];S.phase=1},{snd:'whoosh'});$('#fleeOut').innerHTML='';t.value='';break}
     case 'helper':act(()=>{S.combat.helperId=t.value||null},{snd:'tick'});break;
     case 'sort':prefs.sort=t.value;savePrefs();renderCards(true);break;
     case 'sel':{t.checked?UI.selected.add(id):UI.selected.delete(id);renderBulk();break}
@@ -1474,6 +1554,11 @@ document.addEventListener('keydown',e=>{
 let rz=null;addEventListener('resize',()=>{cvSize();clearTimeout(rz);rz=setTimeout(layoutTokens,140)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>layoutTokens());
 
+/* ================= WAKE LOCK & PWA ================= */
+function wake(){if(!prefs.wake){try{UI.wl&&UI.wl.release()}catch(e){}UI.wl=null;return}if(UI.wl||!navigator.wakeLock||document.visibilityState!=='visible')return;navigator.wakeLock.request('screen').then(l=>{UI.wl=l;l.addEventListener('release',()=>{UI.wl=null})}).catch(()=>{})}
+document.addEventListener('visibilitychange',wake);document.addEventListener('pointerdown',wake,{once:true});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
 /* ================= INIT ================= */
 try{const p=JSON.parse(localStorage.getItem(LP));if(p&&typeof p==='object')prefs={...prefs,...p}}catch(e){}
 document.documentElement.classList.toggle('fast',prefs.fast);
@@ -1488,7 +1573,7 @@ $('#mPreset').innerHTML='<option value="">— выбрать монстра —<
     catch(e){toast('Ссылка-снимок повреждена — открыт локальный стол.',{icon:'⚠️',tone:'bad'})}
   }
   let local=null;try{local=JSON.parse(localStorage.getItem(LS))}catch(e){}
-  S=local?migrate(local):seed();
+  S=migrate(local||seed());
   if(!local)save();
   if(hash.startsWith('#room=')){const code=hash.slice(6);renderAll(true);joinRoom(code);return}
   renderAll(true);
