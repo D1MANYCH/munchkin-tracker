@@ -603,7 +603,7 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
           <button class="btn gold" data-a="join">▶ Смотреть</button>
         </div>
       </div>
-      <div class="note" id="liveStatus">Комната соединяет устройства через интернет (WebRTC). Ведущий меняет уровни — зрители видят всё мгновенно.</div>
+      <div class="note" id="liveStatus">Комната соединяет устройства через интернет (несколько серверов связи сразу). Ведущий меняет уровни — зрители видят всё мгновенно.</div>
     </div>
     <div id="tabFile" hidden>
       <div class="note" style="margin-top:0">Полная копия партии в JSON: перенесите на другое устройство или сохраните как резервную копию.</div>
@@ -750,7 +750,7 @@ function opts(map,cur){return Object.entries(map).map(([k,v])=>{const label=Arra
 /* ================= STATE ================= */
 let S,role='host',myPid=null;
 let prefs={wake:true,sound:true,fast:false,hints:true,areset:true,sort:'order',coach:false};
-const UI={search:'',selectMode:false,selected:new Set(),sheetId:null,itemsOpen:new Set(),rolling:false,diceHist:[],diceVal:5,winShown:null,undo:[],toastN:0,toastFns:{},addG:'m',addC:PAL[0],hosting:false,hostCode:null,conns:new Map(),peer:null,conn:null,peerGen:0,roomCode:null,liveLost:false,bcLive:false,snapTime:null,snapRoom:null,link:'',orderTimer:null,lastDeny:0,dragId:null,shareTab:'link',fleeing:false};
+const UI={search:'',selectMode:false,selected:new Set(),sheetId:null,itemsOpen:new Set(),rolling:false,diceHist:[],diceVal:5,winShown:null,undo:[],toastN:0,toastFns:{},addG:'m',addC:PAL[0],hosting:false,hostCode:null,conns:new Map(),bus:null,busBase:'',hostSid:null,netTick:null,conn:null,peerGen:0,roomCode:null,liveLost:false,bcLive:false,snapTime:null,snapRoom:null,link:'',orderTimer:null,lastDeny:0,dragId:null,shareTab:'link',fleeing:false};
 function itemBonus(p){return p.items.filter(i=>i.on).reduce((s,i)=>s+i.bonus,0)}
 function fxBonus(p){return (p.fx||[]).reduce((s,f)=>s+f.val,0)}
 function strength(p){return p.level+itemBonus(p)+p.temp+fxBonus(p)}
@@ -876,37 +876,80 @@ let BC=null;try{BC=new BroadcastChannel('munchkin-table')}catch(e){}
 if(BC)BC.onmessage=e=>{const d=e.data;if(!d||d.o===MYID)return;if(d.rev>S.rev||(d.rev===S.rev&&d.st.updatedAt>S.updatedAt)){UI.bcLive=true;applyRemote(d.st)}};
 addEventListener('storage',e=>{if(e.key!==LS||!e.newValue)return;try{const st=JSON.parse(e.newValue);if(st.rev>S.rev||(st.rev===S.rev&&st.updatedAt>S.updatedAt)){UI.bcLive=true;applyRemote(st)}}catch(err){}});
 let bcTimer=null;
-function bcast(){if(BC)try{BC.postMessage({o:MYID,rev:S.rev,st:S})}catch(e){}if(UI.hosting&&UI.conns.size){clearTimeout(bcTimer);bcTimer=setTimeout(()=>{UI.conns.forEach(c=>{try{c.send({type:'state',st:S})}catch(e){}})},120)}}
+function bcast(){if(BC)try{BC.postMessage({o:MYID,rev:S.rev,st:S})}catch(e){}if(UI.hosting&&UI.bus&&UI.conns.size){clearTimeout(bcTimer);bcTimer=setTimeout(()=>hostSend(null,{type:'state',st:S}),120)}}
 function applyRemote(st){S=migrate(st);save();renderAll(true);const pill=$('#livePill');pill.classList.remove('pulse');void pill.offsetWidth;pill.classList.add('pulse')}
-addEventListener('beforeunload',()=>{if(UI.hosting)UI.conns.forEach(c=>{try{c.send({type:'bye'})}catch(e){}})});
+addEventListener('pagehide',()=>{if(UI.hosting&&UI.bus)hostSend(null,{type:'bye'})});
 
-/* ---- PeerJS live rooms (lazy, graceful) ---- */
-let peerPromise=null;
-function loadPeer(){if(window.Peer)return Promise.resolve(window.Peer);if(peerPromise)return peerPromise;peerPromise=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';const to=setTimeout(()=>{peerPromise=null;rej(new Error('timeout'))},12000);sc.onload=()=>{clearTimeout(to);window.Peer?res(window.Peer):rej(new Error('noPeer'))};sc.onerror=()=>{clearTimeout(to);peerPromise=null;rej(new Error('load'))};document.head.appendChild(sc)});return peerPromise}
+/* ---- Живая комната: MQTT сразу через несколько публичных брокеров (хватает одного живого) ---- */
+const BROKERS=[
+  {n:'EMQX',u:'wss://broker.emqx.io:8084/mqtt'},
+  {n:'HiveMQ',u:'wss://broker.hivemq.com:8884/mqtt'},
+  {n:'Mosquitto',u:'wss://test.mosquitto.org:8081/mqtt'},
+  {n:'Shiftr',u:'wss://public.cloud.shiftr.io:443',o:{username:'public',password:'public'}},
+  {n:'Eclipse',u:'wss://mqtt.eclipseprojects.io:443/mqtt'}];
+const LKEY='munchkin-key-',LHOST='munchkin-host';
+let mqttPromise=null;
+function loadMqtt(){if(window.mqtt)return Promise.resolve();if(mqttPromise)return mqttPromise;mqttPromise=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/mqtt.min.js';const to=setTimeout(()=>{mqttPromise=null;rej(new Error('timeout'))},15000);sc.onload=()=>{clearTimeout(to);window.mqtt?res():rej(new Error('noMqtt'))};sc.onerror=()=>{clearTimeout(to);mqttPromise=null;rej(new Error('load'))};document.head.appendChild(sc)});return mqttPromise}
+const rid=()=>Math.random().toString(36).slice(2,12);
+let lastQ=0;const nextQ=()=>(lastQ=Math.max(Date.now(),lastQ+1));
+function roomTopic(code){const s='mchk-room|'+code;let a=0x811c9dc5,b=0x9e3779b9;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822507)}return 'mchk/v2/'+(a>>>0).toString(36)+(b>>>0).toString(36)}
+class Bus{
+  constructor(sub,onMsg,onChange,onUp){this.seen=new Set();this.order=[];
+    this.links=BROKERS.map(b=>{let c;try{c=mqtt.connect(b.u,Object.assign({clientId:'mc'+rid(),keepalive:20,reconnectPeriod:3000,connectTimeout:8000,clean:true,protocolVersion:4},b.o||{}))}catch(e){return null}
+      c.on('connect',()=>{c.subscribe(sub,{qos:0});onChange();onUp&&onUp()});c.on('close',onChange);c.on('offline',onChange);c.on('error',()=>{});
+      c.on('message',(_t,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||!d.id||this.seen.has(d.id))return;this.seen.add(d.id);this.order.push(d.id);if(this.order.length>1000)this.seen.delete(this.order.shift());onMsg(d)});
+      return {n:b.n,c}}).filter(Boolean)}
+  pub(topic,obj){const s=JSON.stringify(Object.assign({id:rid()},obj));let n=0;for(const {c} of this.links)if(c.connected){try{c.publish(topic,s,{qos:0});n++}catch(e){}}return n}
+  get up(){return this.links.filter(l=>l.c.connected).length}
+  wake(){for(const {c} of this.links)if(!c.connected&&!c.disconnecting)try{c.reconnect()}catch(e){}}
+  end(){for(const {c} of this.links)try{c.end(true)}catch(e){}}
+}
 function roomCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 function liveStatus(msg,bad){const el=$('#liveStatus');if(el){el.textContent=msg;el.classList.toggle('warn',!!bad)}}
-function startHost(){if(!canEdit())return deny();const g=++UI.peerGen;liveStatus('Загружаем модуль связи…');loadPeer().then(Peer=>{if(g!==UI.peerGen)return;const code=roomCode();const peer=new Peer('mchk-'+code,{debug:0});UI.peer=peer;liveStatus('Создаём комнату…');
-  peer.on('open',()=>{if(g!==UI.peerGen)return;UI.hosting=true;UI.hostCode=code;liveStatus('Комната создана. Диктуйте код или показывайте QR!');renderHeader();renderShareLive();refreshLink();toast('📡 Вы в эфире! Код комнаты: '+code,{icon:'📡',tone:'ok'})});
-  peer.on('connection',conn=>{conn.on('data',d=>{if(g!==UI.peerGen||!d)return;if(d.type==='hello'){conn.claim=S.players.some(p=>p.id===d.pid)?d.pid:null;renderShareLive()}else if(d.type==='patch')hostPatch(conn,d);else if(d.type==='add')hostAdd(conn,d)});
-  conn.on('open',()=>{if(g!==UI.peerGen)return;UI.conns.set(conn.peer,conn);try{conn.send({type:'state',st:S})}catch(e){}renderHeader();renderShareLive()});conn.on('close',()=>{UI.conns.delete(conn.peer);renderHeader();renderShareLive()});conn.on('error',()=>{UI.conns.delete(conn.peer);renderHeader();renderShareLive()})});
-  peer.on('disconnected',()=>{if(g!==UI.peerGen)return;liveStatus('Связь с сервером прервалась, переподключаемся…',true);try{peer.reconnect()}catch(e){}});
-  peer.on('error',err=>{if(g!==UI.peerGen)return;if(err.type==='unavailable-id'){try{peer.destroy()}catch(e){}UI.peer=null;startHost();return}liveStatus('Не удалось создать комнату ('+err.type+'). Используйте ссылку-снимок или файл.',true);toast('Комната недоступна: '+err.type+'. Ссылка-снимок работает всегда.',{icon:'⚠️',tone:'bad'})});
-}).catch(()=>{if(g!==UI.peerGen)return;liveStatus('Нет связи с интернетом — живая комната недоступна. Ссылка-снимок и файл работают офлайн.',true)})}
-function stopHost(){UI.peerGen++;UI.conns.forEach(c=>{try{c.send({type:'bye'});c.close()}catch(e){}});UI.conns.clear();try{UI.peer&&UI.peer.destroy()}catch(e){}UI.peer=null;UI.hosting=false;UI.hostCode=null;renderHeader();renderShareLive();refreshLink();toast('Трансляция остановлена.',{icon:'📴'})}
-function joinRoom(raw){let code=String(raw||'').trim().toLowerCase().replace(/^mchk-/,'');if(!/^[a-z0-9]{4,12}$/.test(code)){toast('Введите код комнаты (6 символов).',{icon:'⚠️',tone:'bad'});return}if(UI.hosting)stopHost();const g=++UI.peerGen;UI.roomCode=code;UI.liveLost=false;role='live-pending';renderBanner();renderHeader();liveStatus('Подключаемся к комнате '+code+'…');closeModals();
-  loadPeer().then(Peer=>{if(g!==UI.peerGen)return;try{UI.peer&&UI.peer.destroy()}catch(e){}const peer=new Peer(undefined,{debug:0});UI.peer=peer;
-    peer.on('open',()=>{if(g!==UI.peerGen)return;const conn=peer.connect('mchk-'+code,{reliable:true});UI.conn=conn;
-      try{myPid=localStorage.getItem(LME+code)}catch(e){myPid=null}
-      conn.on('open',()=>{if(g===UI.peerGen&&myPid)try{conn.send({type:'hello',pid:myPid})}catch(e){}});
-      conn.on('data',d=>{if(g!==UI.peerGen)return;if(d&&d.type==='state'){const first=role!=='live';role='live';UI.liveLost=false;applyRemote(d.st);if(myPid&&!findP(myPid))setMe(null);if(first){toast('Подключено! Стол ведущего обновляется сам.',{icon:'📡',tone:'ok'});if(!myPid)openModal('mWho')}}
-        else if(d&&d.type==='claimed'){if(d.pid)setMe(d.pid);else toast(esc(d.err||'Не удалось добавить героя.'),{icon:'⚠️',tone:'bad'})}else if(d&&d.type==='bye'){UI.liveLost=true;renderBanner();toast('Ведущий закрыл стол.',{icon:'📴',tone:'bad'})}});
-      conn.on('close',()=>{if(g!==UI.peerGen)return;UI.liveLost=true;renderBanner();renderHeader()});
-      conn.on('error',()=>{if(g!==UI.peerGen)return;UI.liveLost=true;renderBanner()});
-      setTimeout(()=>{if(g===UI.peerGen&&role==='live-pending'){UI.liveLost=true;role='live';renderBanner();liveStatus('Комната не отвечает. Проверьте код — ведущий должен быть онлайн.',true)}},9000)});
-    peer.on('error',err=>{if(g!==UI.peerGen)return;if(err.type==='peer-unavailable'){UI.liveLost=true;role='live';renderBanner();toast('Комната «'+code+'» не найдена. Проверьте код.',{icon:'⚠️',tone:'bad'});liveStatus('Комната не найдена — проверьте код и что ведущий в эфире.',true)}else{liveStatus('Ошибка связи ('+err.type+'). Попробуйте ещё раз.',true)}});
-  }).catch(()=>{if(g!==UI.peerGen)return;UI.liveLost=true;role='live';renderBanner();toast('Нет интернета — живая комната недоступна.',{icon:'⚠️',tone:'bad'})})}
-function leaveLive(){UI.peerGen++;myPid=null;try{UI.conn&&UI.conn.close()}catch(e){}try{UI.peer&&UI.peer.destroy()}catch(e){}UI.peer=null;UI.conn=null;UI.roomCode=null;UI.liveLost=false;takeOver('Вы отключились от комнаты.')}
-function takeOver(msg){UI.peerGen++;myPid=null;try{UI.conn&&UI.conn.close()}catch(e){}try{UI.peer&&UI.peer.destroy()}catch(e){}UI.peer=null;UI.conn=null;UI.hosting=false;UI.conns.clear();role='host';UI.liveLost=false;UI.bcLive=false;UI.snapTime=null;UI.snapRoom=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}S.rev++;S.updatedAt=Date.now();save();renderAll(true);bcast();toast(msg||'Теперь вы ведущий этого стола!',{icon:'👑',tone:'ok'})}
+function endBus(){clearInterval(UI.netTick);UI.netTick=null;try{UI.bus&&UI.bus.end()}catch(e){}UI.bus=null}
+function saveHost(code){try{code?localStorage.setItem(LHOST,JSON.stringify({c:code,t:Date.now()})):localStorage.removeItem(LHOST)}catch(e){}}
+function hostSend(to,m){if(!UI.bus)return 0;return UI.bus.pub(UI.busBase+(to?'/c/'+to:'/s'),{m:Object.assign({hs:UI.hostSid,q:nextQ()},m)})}
+function hostNet(){if(!UI.hosting||!UI.bus)return;const n=UI.bus.up;liveStatus(n?`Комната в эфире · серверов связи: ${n} из ${BROKERS.length}. Диктуйте код или показывайте QR!`:'Нет связи с серверами — переподключаемся сами…',!n)}
+function startHost(resume){if(!canEdit())return deny();const g=++UI.peerGen;endBus();liveStatus('Загружаем модуль связи…');
+  loadMqtt().then(()=>{if(g!==UI.peerGen)return;const code=resume||roomCode();UI.busBase=roomTopic(code);UI.hostSid=rid();UI.hosting=true;UI.hostCode=code;UI.conns.clear();saveHost(code);
+    UI.bus=new Bus(UI.busBase+'/h',d=>{if(g!==UI.peerGen)return;const k=d.f&&String(d.f).slice(0,24),m=d.m;if(!k||!m||typeof m!=='object')return;
+      let c=UI.conns.get(k);
+      if(m.type==='bye'){if(c){UI.conns.delete(k);renderHeader();renderShareLive()}return}
+      const isNew=!c;if(isNew){c={peer:k,claim:null,last:0,seq:0,send:x=>hostSend(k,x)};UI.conns.set(k,c)}
+      c.last=Date.now();if(typeof m.q==='number'){if(m.q<=c.seq)return;c.seq=m.q}
+      if(m.type==='hello'){c.claim=S.players.some(p=>p.id===m.pid)?m.pid:null;c.send({type:'state',st:S});renderShareLive()}
+      else if(m.type==='patch')hostPatch(c,m);else if(m.type==='add')hostAdd(c,m);
+      else if(isNew)c.send({type:'state',st:S});
+      if(isNew){renderHeader();renderShareLive()}
+    },hostNet,null);
+    UI.netTick=setInterval(()=>{if(g!==UI.peerGen)return;const now=Date.now();let ch=false;UI.conns.forEach((c,k)=>{if(now-c.last>25000){UI.conns.delete(k);ch=true}});if(ch){renderHeader();renderShareLive()}hostSend(null,{type:'ping'});saveHost(code)},5000);
+    liveStatus('Подключаемся к серверам связи…');renderHeader();renderShareLive();refreshLink();
+    toast(resume?'📡 Трансляция продолжается. Код: '+code:'📡 Вы в эфире! Код комнаты: '+code,{icon:'📡',tone:'ok'});
+  }).catch(()=>{if(g!==UI.peerGen)return;liveStatus('Не удалось загрузить модуль связи. Ссылка-снимок и файл работают офлайн.',true)})}
+function stopHost(){if(UI.bus)hostSend(null,{type:'bye'});UI.peerGen++;endBus();UI.conns.clear();UI.hosting=false;UI.hostCode=null;saveHost(null);renderHeader();renderShareLive();refreshLink();toast('Трансляция остановлена.',{icon:'📴'})}
+function joinRoom(raw){let code=String(raw||'').trim().toLowerCase().replace(/^mchk-/,'');if(!/^[a-z0-9]{4,12}$/.test(code)){toast('Введите код комнаты (6 символов).',{icon:'⚠️',tone:'bad'});return}if(UI.hosting)stopHost();const g=++UI.peerGen;endBus();UI.conn=null;UI.roomCode=code;UI.liveLost=false;role='live-pending';renderBanner();renderHeader();liveStatus('Подключаемся к комнате '+code+'…');closeModals();
+  try{myPid=localStorage.getItem(LME+code)}catch(e){myPid=null}
+  loadMqtt().then(()=>{if(g!==UI.peerGen)return;const base=roomTopic(code);let key=null;try{key=localStorage.getItem(LKEY+code)}catch(e){}if(!key){key=rid();try{localStorage.setItem(LKEY+code,key)}catch(e){}}
+    let hs=null,hq=0,last=0;const started=Date.now();
+    const send=m=>(g===UI.peerGen&&UI.bus)?UI.bus.pub(base+'/h',{f:key,m:Object.assign({q:nextQ()},m)}):0;
+    const lost=()=>{if(!UI.liveLost){UI.liveLost=true;if(role==='live-pending')role='live';renderBanner();renderHeader()}};
+    UI.conn={send:m=>{if(!send(m))throw new Error('offline')},close:()=>send({type:'bye'})};
+    UI.bus=new Bus([base+'/s',base+'/c/'+key],d=>{const m=d.m;if(g!==UI.peerGen||!m)return;last=Date.now();
+      if(m.hs&&m.hs!==hs){hs=m.hs;hq=0;if(m.type!=='bye')send({type:'hello',pid:myPid})}
+      if(m.type==='state'){if(!(m.q>hq)||!m.st)return;hq=m.q;const first=role!=='live',was=UI.liveLost;role='live';UI.liveLost=false;applyRemote(m.st);if(myPid&&!findP(myPid))setMe(null);liveStatus('Подключено к комнате '+code+'. Стол обновляется сам.');
+        if(first){toast('Подключено! Стол ведущего обновляется сам.',{icon:'📡',tone:'ok'});if(!myPid)openModal('mWho')}else if(was){renderBanner();renderHeader();toast('Связь с ведущим восстановлена.',{icon:'📡',tone:'ok'})}}
+      else if(m.type==='claimed'){if(m.pid)setMe(m.pid);else toast(esc(m.err||'Не удалось добавить героя.'),{icon:'⚠️',tone:'bad'})}
+      else if(m.type==='bye'){last=0;lost();liveStatus('Ведущий закрыл трансляцию. Если он вернётся — подключимся сами.',true);toast('Ведущий закрыл стол.',{icon:'📴',tone:'bad'})}
+      else if(m.type==='ping'&&UI.liveLost)send({type:'hello',pid:myPid});
+    },()=>{if(g===UI.peerGen&&UI.bus&&!UI.bus.up)liveStatus('Нет связи с серверами — переподключаемся сами…',true)},()=>send({type:'hello',pid:myPid}));
+    UI.netTick=setInterval(()=>{if(g!==UI.peerGen)return;const silent=Date.now()-(last||started);
+      if(silent>12000){lost();liveStatus(!UI.bus.up?'Нет связи с серверами — переподключаемся сами…':hq?'Ведущий не отвечает (свернул приложение?). Ждём — подключимся сами.':'Комната не отвечает. Проверьте код — ведущий должен быть в эфире.',true);send({type:'hello',pid:myPid})}
+      else send({type:hq?'ping':'hello',pid:myPid})},4000);
+  }).catch(()=>{if(g!==UI.peerGen)return;UI.liveLost=true;role='live';renderBanner();toast('Не удалось загрузить модуль связи.',{icon:'⚠️',tone:'bad'})})}
+function netWake(){if(document.visibilityState!=='visible'||!UI.bus)return;UI.bus.wake();if(UI.hosting)hostSend(null,{type:'ping'});else if(UI.conn)try{UI.conn.send({type:'hello',pid:myPid})}catch(e){}}
+document.addEventListener('visibilitychange',netWake);addEventListener('online',netWake);
+function leaveLive(){try{UI.conn&&UI.conn.close()}catch(e){}UI.roomCode=null;takeOver('Вы отключились от комнаты.')}
+function takeOver(msg){try{UI.conn&&UI.conn.close()}catch(e){}if(UI.hosting)saveHost(null);UI.peerGen++;endBus();myPid=null;UI.conn=null;UI.hosting=false;UI.hostCode=null;UI.conns.clear();role='host';UI.liveLost=false;UI.bcLive=false;UI.snapTime=null;UI.snapRoom=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}S.rev++;S.updatedAt=Date.now();save();renderAll(true);bcast();toast(msg||'Теперь вы ведущий этого стола!',{icon:'👑',tone:'ok'})}
 
 /* ================= BUILDERS ================= */
 function itemsEditorHTML(p){
@@ -1578,6 +1621,7 @@ $('#mPreset').innerHTML='<option value="">— выбрать монстра —<
   if(!local)save();
   if(hash.startsWith('#room=')){const code=hash.slice(6);renderAll(true);joinRoom(code);return}
   renderAll(true);
+  try{const h=JSON.parse(localStorage.getItem(LHOST));if(h&&h.c&&Date.now()-h.t<6*3600e3)startHost(h.c)}catch(e){}
 })();
 })();
 </script>
