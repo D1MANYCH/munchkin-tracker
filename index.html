@@ -102,7 +102,8 @@ main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:82px 18p
 .track-wrap{margin-bottom:16px}
 .track-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .track-head h2{font-family:var(--disp);font-size:34px;font-weight:700;color:var(--gold2);letter-spacing:1px}
-.track-head span{font-size:12px;color:var(--steel)}
+.track-head>span{font-size:12px;color:var(--steel)}
+#trackGoal{font-size:inherit;color:var(--torch)}
 .track-board{background:linear-gradient(160deg,var(--parch) 0%,var(--parch2) 55%,var(--parch3) 100%);border:3px solid var(--line);border-radius:16px;box-shadow:inset 0 0 46px rgba(120,70,20,.4),0 8px 24px rgba(0,0,0,.5);position:relative}
 .track-scroll{overflow-x:auto;padding:12px}
 .track-inner{position:relative;min-width:max-content;padding-bottom:6px}
@@ -151,6 +152,19 @@ body.compact .pc-selects,body.compact .items-head,body.compact .items-body,body.
 body.compact .pc-core{margin-bottom:0}
 body.compact .temprow .tl{display:none}
 body.compact .strrow .snum{font-size:26px}
+body.compact .pcard{padding:12px 12px 10px}
+body.compact .pc-top{margin-bottom:7px}
+body.compact .lvl-num b{font-size:50px}
+body.compact .temprow{margin-top:5px}
+body.compact #modCombat{display:none}
+#modAuto{display:none}
+body.compact #modAuto{display:block}
+.fightbtn{display:none}
+body.compact .fightbtn{display:inline-grid;place-items:center;position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);height:26px;padding:0 11px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.5px;white-space:nowrap;background:linear-gradient(180deg,#3a2814,#24170a);color:var(--steel);border:1.5px solid var(--wood3);box-shadow:0 3px 8px rgba(0,0,0,.45);transition:.15s;z-index:2}
+body.compact .fightbtn:hover{color:var(--gold2);border-color:var(--gold)}
+body.compact #cards{row-gap:24px;padding-bottom:12px}
+.pcard.infight{outline:2.5px solid var(--blood);outline-offset:2px}
+body.compact .pcard.infight .fightbtn{background:linear-gradient(180deg,#e0533c,#a8301f);color:#fff;border-color:#6e1a10}
 .pcard::before{content:"";position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,var(--bg) 48%,var(--parch3) 50%,var(--edge) 52%,transparent 54%);border-radius:0 12px 0 0;opacity:.9}
 .pcard.turn{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5),0 0 0 2.5px var(--torch),0 0 14px rgba(255,154,60,.4)}
 .pcard.turn::after{content:"";position:absolute;inset:-2px;border-radius:14px;pointer-events:none;box-shadow:0 0 30px rgba(255,154,60,.75);opacity:0;animation:glowop 2s ease-in-out infinite}
@@ -282,6 +296,39 @@ body.nohints .perk{display:none}
 .cbtns .btn{flex:1;font-size:12.5px;padding:9px 6px}
 #fleeOut{margin-top:8px;font-size:12.5px;line-height:1.7}
 #fleeOut .ok{color:#b8f0a8}#fleeOut .bad{color:#ffb8aa}
+.asub{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--steel);margin:4px 0 7px}
+.asub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--wood3),transparent)}
+.asub .act{margin-left:auto;letter-spacing:0;text-transform:none}
+.achips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.achip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px;border-radius:99px;border:1.5px solid var(--wood3);background:rgba(0,0,0,.25);color:var(--steel);font-size:12px;font-weight:700;transition:.15s}
+.achip i{width:14px;height:14px;border-radius:50%;background:var(--pc);border:1.5px solid rgba(0,0,0,.4);flex:none}
+.achip small{font-weight:600;opacity:.75}
+.achip:hover{border-color:var(--pc)}
+.achip.on{background:color-mix(in srgb,var(--pc) 24%,#1f1509);border-color:var(--pc);color:var(--parch);box-shadow:0 0 0 1px var(--pc) inset}
+.achip.turn small::after{content:" ⏳"}
+.arow{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--wood3);border-left:4px solid var(--pc,var(--blood));margin-bottom:6px;font-size:12.5px}
+.arow .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.arow .nm small{display:block;font-size:10.5px;font-weight:600;color:var(--steel)}
+.arow .rl{font-size:14px;width:20px;text-align:center}
+.arow .sum{min-width:34px;text-align:right;font-family:var(--disp);font-size:26px;font-weight:700;color:var(--gold2);line-height:1}
+.arow.mon{grid-template-columns:auto 1fr auto auto}
+.arow.mon input[type=text]{min-width:0;font-size:12.5px;padding:5px 8px}
+.arow .stp b.mv{min-width:26px}
+.anum{width:38px;text-align:center;font-size:15px;font-weight:800;color:var(--gold2);background:transparent;border:none;padding:0;-moz-appearance:textfield;appearance:textfield}
+.anum::-webkit-inner-spin-button,.anum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.anum:focus{outline:1.5px solid var(--gold);border-radius:6px}
+.arow .stp b.pos{color:#b8f0a8}.arow .stp b.neg{color:#ffb8aa}
+.aempty{font-size:12px;color:var(--steel);padding:6px 2px 10px;font-style:italic}
+.amons-add{display:flex;gap:6px;margin-bottom:10px}
+.amons-add .btn{flex:1;font-size:12px;padding:7px 6px}
+.abar{position:relative;height:12px;border-radius:99px;overflow:hidden;background:linear-gradient(90deg,#c0392b,#8e2216);border:1.5px solid var(--wood3);margin:2px 0 10px}
+.abar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4c9a3f,#7cc464);transition:width .35s cubic-bezier(.2,.9,.3,1)}
+.abar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--parch);opacity:.6}
+.afoot{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:11.5px;color:var(--steel);font-weight:600}
+.afoot .sp{flex:1}
+#btnAutoGo{width:100%;font-size:15px;padding:11px;letter-spacing:.5px}
+#autoOut{margin-top:8px;font-size:12.5px;line-height:1.7}
+#autoOut .ok{color:#b8f0a8}#autoOut .bad{color:#ffb8aa}
 .dicebox{display:flex;align-items:center;gap:14px}
 #dieSvg{width:88px;height:88px;flex:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.5));transition:transform .1s}
 #dieSvg.rolling{animation:dieshake .12s linear infinite}
@@ -434,6 +481,23 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
   .toolbar #search{width:110px}
   .lvl-num b{font-size:50px}
   footer{padding-bottom:86px}
+  #livePill{white-space:nowrap;font-size:11px;padding:5px 8px}
+  #topbar .btn.icon{width:36px;height:36px;padding:0}
+  body.compact #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;row-gap:22px}
+  body.compact .pc-id,body.compact .pname{min-width:0;width:100%}
+  body.compact .shield{gap:2px}
+  .toolbar #search{flex:1 1 90px;min-width:0}
+  body.compact .pcard{padding:10px 9px 12px}
+  body.compact .pc-top{gap:6px}
+  body.compact .pc-top .av{width:34px;height:34px}
+  body.compact .grip,body.compact .seal{display:none}
+  body.compact .lvlbtn{width:32px;height:32px;font-size:18px}
+  body.compact .lvl-num b{font-size:42px}
+  body.compact .pc-core{padding:8px 6px}
+}
+@media (max-width:420px){
+  .logo h1{display:none}
+  #topbar{gap:5px}
 }
 </style>
 </head>
@@ -538,6 +602,28 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
           <button class="btn mut" id="btnFlee" data-a="flee">🏃 Смывка (d6)</button>
         </div>
         <div id="fleeOut"></div>
+      </div>
+
+      <div class="mod" id="modAuto">
+        <h3>⚡ Авто-бой <span class="r">считает сам</span></h3>
+        <div class="asub">Кто сражается</div>
+        <div class="achips" id="aChips"></div>
+        <div id="aFighters"></div>
+        <div class="asub">Монстры <button class="btn ghost sm mut act" data-a="a-clear" title="Сбросить бой">↺ Сброс</button></div>
+        <div id="aMons"></div>
+        <div class="amons-add">
+          <button class="btn sm mut" data-a="a-madd">👾 ＋ Монстр</button>
+        </div>
+        <div class="vsrow">
+          <div class="side"><b id="aHeroT">0</b><small>ГЕРОИ</small></div>
+          <div class="vs">VS</div>
+          <div class="side"><b id="aMonT">0</b><small>МОНСТРЫ</small></div>
+        </div>
+        <div class="abar"><i id="aBar" style="width:50%"></i></div>
+        <div class="verdict idle" id="aVerdict">Выберите бойцов</div>
+        <div class="afoot">🏆 Главному за победу <span class="stp"><button class="mut" data-a="a-reward" data-d="-1">−</button><b id="aRewardV">1</b><button class="mut" data-a="a-reward" data-d="1">+</button></span><span class="sp"></span>ур.</div>
+        <button class="btn gold mut" id="btnAutoGo" data-a="a-go">⚔ В бой!</button>
+        <div id="autoOut"></div>
       </div>
 
       <div class="mod">
@@ -775,6 +861,10 @@ function maxLvl(){return winLevel()-1}
 function fmtDur(ms){const m=Math.max(0,Math.round(ms/60000));return m<60?m+' мин':Math.floor(m/60)+' ч '+String(m%60).padStart(2,'0')+' мин'}
 const FXDUR={combat:'до конца боя',turn:'до конца хода',perm:'пока не снимут'};
 function combat0(){return {name:'Гарпистки',lvl:4,bonus:0,helperId:null,reward:1,treasure:2,extra:[],tEnd:0,tDur:0}}
+function auto0(){return {ids:[],mods:{},mons:[{id:uid(),name:'Монстр',str:4}],reward:1}}
+function aParts(){return S.auto.ids.map(findP).filter(Boolean)}
+function aStr(p){return strength(p)+(S.auto.mods[p.id]||0)}
+function aMonT(){return S.auto.mons.reduce((s,m)=>s+m.str,0)}
 function endCombat(ps){ps.forEach(p=>{if(p)p.fx=p.fx.filter(f=>f.dur!=='combat')});S.combat.extra=[];S.combat.tEnd=0}
 function winLevel(){return S.epic?20:10}
 function cur(){return S.players.find(p=>p.id===S.turnId)||S.players[0]||null}
@@ -797,7 +887,7 @@ function seed(){
     mk('Грымза','m','dwarf','thief',5,PAL[3],[['Мифрильная броня',3,'armor',1],['Бензопила кровавого расчленения',3,'hand2',1]]),
     mk('Лютик','m','halfling','cleric',2,PAL[6],[['Шлем отваги',1,'head',0],['Кинжал измены',3,'hand1',0]])];
   return {v:1,rev:1,updatedAt:t,epic:false,round:3,turnId:ps[1].id,phase:0,winnerId:null,
-    combat:combat0(),
+    combat:combat0(),auto:auto0(),
     players:ps,
     log:[
       {t:t-2*60000,i:'➡️',h:'Ход переходит к <b style="color:#4d8fd6">Ольге</b> · раунд 3'},
@@ -811,6 +901,11 @@ function migrate(raw){
   const out={v:1,startedAt:+s.startedAt||Date.now(),rev:+s.rev||1,updatedAt:+s.updatedAt||Date.now(),epic:!!s.epic,round:clamp(+s.round||1,1,999),phase:clamp(+s.phase||0,0,3),winnerId:null,
     combat:{name:String(s.combat?.name??'Гарпистки').slice(0,32),lvl:clamp(+s.combat?.lvl||1,1,30),bonus:clamp(+s.combat?.bonus||0,-20,40),helperId:s.combat?.helperId||null,reward:clamp(+s.combat?.reward||1,1,5),treasure:clamp(+s.combat?.treasure??2,0,10),extra:(Array.isArray(s.combat?.extra)?s.combat.extra:[]).slice(0,5).map(x=>({id:String(x?.id||uid()),name:String(x?.name||'Монстр').slice(0,32),lvl:clamp(+x?.lvl||1,1,30)})),tEnd:+s.combat?.tEnd||0,tDur:clamp(+s.combat?.tDur||0,0,120)},
     players:[],log:[]};
+  const sa=(s.auto&&typeof s.auto==='object')?s.auto:{};
+  out.auto={ids:(Array.isArray(sa.ids)?sa.ids:[]).map(String).slice(0,12),mods:{},reward:clamp(+sa.reward||1,1,5),
+    mons:(Array.isArray(sa.mons)?sa.mons:[]).slice(0,6).map(m=>({id:String(m?.id||uid()),name:String(m?.name||'Монстр').slice(0,32),str:clamp(Math.round(+m?.str||1),1,99)}))};
+  if(sa.mods&&typeof sa.mods==='object')for(const k in sa.mods){const v=clamp(Math.round(+sa.mods[k]||0),-30,30);if(v)out.auto.mods[String(k)]=v}
+  if(!Array.isArray(sa.mons))out.auto.mons=auto0().mons;
   const seen=new Set();
   (Array.isArray(s.players)?s.players:[]).slice(0,12).forEach(p=>{
     if(!p||typeof p!=='object')return;
@@ -826,6 +921,7 @@ function migrate(raw){
   out.turnId=out.players.some(p=>p.id===s.turnId)?s.turnId:(out.players[0]?.id||null);
   out.winnerId=out.players.some(p=>p.id===s.winnerId)?s.winnerId:null;
   if(out.combat.helperId&&!out.players.some(p=>p.id===out.combat.helperId))out.combat.helperId=null;
+  out.auto.ids=[...new Set(out.auto.ids)].filter(id=>out.players.some(p=>p.id===id));
   out.log=(Array.isArray(s.log)?s.log:[]).slice(0,80).filter(l=>l&&l.h).map(l=>({t:+l.t||Date.now(),i:String(l.i||'•').slice(0,4),h:cleanH(l.h)}));
   return out;
 }
@@ -1020,6 +1116,7 @@ function buildCard(p){
       <label class="sel-box"><input type="checkbox" data-f="sel" data-id="${p.id}"></label>
       <span class="grip" draggable="true" title="Перетащить — порядок хода">⠿⠿</span>
     </div>
+    <button class="fightbtn mut" data-a="a-tog" data-id="${p.id}"></button>
     <div class="pc-selects">
       <select data-f="p-race" data-id="${p.id}" class="mut" title="Раса">${opts(RACES,p.race)}</select>
       <select data-f="p-cls" data-id="${p.id}" class="mut" title="Класс">${opts(CLASSES,p.cls)}</select>
@@ -1087,6 +1184,8 @@ function updateCard(el,p,lead){
   $('.grip',el).title=prefs.sort==='order'?'Перетащить — порядок хода':'Перетаскивание доступно при сортировке «По порядку хода»';
   const idx=S.players.findIndex(x=>x.id===p.id);
   const mvs=$$('.mv',el);mvs[0].disabled=idx<=0;mvs[1].disabled=idx>=S.players.length-1;
+  const fi=S.auto.ids.indexOf(p.id);el.classList.toggle('infight',prefs.compact&&fi>=0);
+  $('.fightbtn',el).textContent=fi<0?'⚔ В бой':(fi===0?'🗡 Главный':'🤝 Помогает')+' · '+aStr(p);
   $$('select.mut,input.mut',el).forEach(i=>i.disabled=!canEditP(p));
 }
 
@@ -1217,6 +1316,59 @@ function renderSide(){
   $('#bbName').style.color=a?a.color:'';
   $('#bbPhase').textContent=a?`${PHASES[S.phase][0]} ${PHASES[S.phase][1]} · ⚔ ${strength(a)} · раунд ${S.round}`:'стол пуст';
 }
+function renderAuto(){
+  const A=S.auto,ps=aParts(),turnId=S.turnId;
+  $('#aChips').innerHTML=S.players.map(p=>`<button class="achip mut${A.ids.includes(p.id)?' on':''}${p.id===turnId?' turn':''}" style="--pc:${p.color}" data-a="a-tog" data-id="${p.id}"><i></i>${esc(p.name)}<small>⚔${strength(p)}</small></button>`).join('')||'<div class="aempty">За столом никого.</div>';
+  const fb=$('#aFighters');
+  fb.innerHTML=ps.length?ps.map((p,i)=>{const m=A.mods[p.id]||0;return `<div class="arow" style="--pc:${p.color}"><span class="rl" title="${i?'Помогает':'Главный — получает уровни'}">${i?'🤝':'🗡'}</span><span class="nm">${esc(p.name)}<small>⚔ ${strength(p)} · бонус в бою</small></span><span class="stp"><button class="mut" data-a="a-mod" data-id="${p.id}" data-d="-1">−</button><b class="mv ${m>0?'pos':m<0?'neg':''}">${m>0?'+':''}${m}</b><button class="mut" data-a="a-mod" data-id="${p.id}" data-d="1">+</button></span><span class="sum">${aStr(p)}</span></div>`}).join(''):'<div class="aempty">Нажмите на героев выше или «⚔ В бой» на карточке.</div>';
+  const mb=$('#aMons');
+  if(!mb.contains(document.activeElement))mb.innerHTML=A.mons.map(m=>`<div class="arow mon"><span class="rl">👾</span><input type="text" class="mut" data-f="am-name" data-x="${m.id}" value="${esc(m.name)}" maxlength="32"><span class="stp"><button class="mut" data-a="am-str" data-x="${m.id}" data-d="-1">−</button><input type="number" inputmode="numeric" class="mut anum" data-f="am-strv" data-x="${m.id}" value="${m.str}" min="1" max="99" title="Сила монстра — можно ввести числом"><button class="mut" data-a="am-str" data-x="${m.id}" data-d="1">+</button></span><button class="btn sm mut" data-a="am-del" data-x="${m.id}" title="Убрать"${A.mons.length<2?' disabled':''}>✕</button></div>`).join('');
+  $('[data-a="a-madd"]').disabled=A.mons.length>=6;
+  const ht=ps.reduce((s,p)=>s+aStr(p),0),mt=aMonT();
+  $('#aHeroT').textContent=ht;$('#aMonT').textContent=mt;
+  $('#aBar').style.width=(ht+mt?Math.round(ht/(ht+mt)*100):50)+'%';
+  $('#aRewardV').textContent=A.reward;
+  const v=$('#aVerdict'),go=$('#btnAutoGo');
+  if(!ps.length){v.className='verdict idle';v.textContent='Выберите, кто сражается';go.disabled=true;go.textContent='⚔ В бой!'}
+  else{const r=aResult(ps);v.className='verdict '+(r.win?'ok':'bad');
+    v.textContent=r.win?(r.tie?'⚔ Ничья — воин решает! Победа!':`⚔ Победа: ${ht} против ${mt} (+${ht-mt})`):`Не хватает ${mt-ht+1} — иначе смывка 🎲`;
+    go.disabled=UI.fleeing;go.textContent=r.win?'⚔ В бой! — победа':'⚔ В бой! — смывка 🎲'}
+  $$('#modAuto input.mut').forEach(i=>i.disabled=!canEdit());
+}
+function aResult(ps){const ht=ps.reduce((s,p)=>s+aStr(p),0),mt=aMonT(),tie=ht===mt;return {ht,mt,tie,win:ht>mt||(tie&&ps.some(p=>p.cls==='warrior'))}}
+function aFinish(){S.auto=auto0()}
+function autoFight(){
+  if(!canEdit())return deny();
+  const ps=aParts();if(!ps.length||UI.fleeing)return;
+  const r=aResult(ps),[a,...hs]=ps,mons=S.auto.mons.map(m=>m.name),nm=mons.map(n=>'«'+esc(n)+'»').join(' и ');
+  const out=$('#autoOut');out.innerHTML='';
+  if(r.win){
+    act(()=>{
+      addLog('⚡',`Авто-бой: ${ps.map(pname).join(' + ')} побеждают ${nm} (${r.ht} vs ${r.mt}) · +${S.auto.reward} ур.`);
+      a.st.k+=S.auto.mons.length;hs.forEach(h=>h.st.h++);
+      gainLevel(a,S.auto.reward,'авто-бой',true);
+      hs.forEach(h=>{if(h.race==='elf')gainLevel(h,1,'помощь эльфа')});
+      if(prefs.areset)ps.forEach(p=>p.temp=0);
+      endCombat(ps);aFinish();S.phase=2;
+    },{snd:'up'});
+    levelFx(a,true);hs.forEach(h=>{if(h.race==='elf')levelFx(h,true)});
+    out.innerHTML=`<div class="ok">🏆 Победа! ${esc(a.name)} +${S.auto.reward} ур.${hs.some(h=>h.race==='elf')?' · эльфы-помощники +1':''}</div>`;
+    const r2=$('#btnAutoGo').getBoundingClientRect();burst(r2.left+r2.width/2,r2.top,40,7);return}
+  const queue=[];ps.forEach(p=>mons.forEach(m=>queue.push([p,m])));
+  UI.fleeing=true;renderAuto();let allOk=true;
+  out.innerHTML=`<div class="bad">💥 Не осилили (${r.ht} vs ${r.mt}) — смываемся!</div>`;
+  (function step(i){
+    if(i>=queue.length){UI.fleeing=false;
+      act(()=>{if(prefs.areset)ps.forEach(p=>p.temp=0);endCombat(ps);aFinish();addLog(allOk?'🏃':'💀',allOk?`Авто-бой: все сбежали от ${nm}!`:`Авто-бой: не всем удалось сбежать — применяйте Неприятность!`)});
+      out.innerHTML+=allOk?'<div class="ok">🏃 Все унесли ноги!</div>':'<div class="bad">💀 Провал! Примените Неприятность монстра вручную.</div>';
+      if(!allOk)snd.bad();renderAuto();return}
+    const [p,m]=queue[i];
+    rollDice(v=>{const b=fleeBonus(p),ok=v+b>=5;if(!ok)allOk=false;
+      out.innerHTML+=`<div class="${ok?'ok':'bad'}">${esc(p.name)}${mons.length>1?' от «'+esc(m)+'»':''}: 🎲 ${v}${b?(b>0?' +':' ')+b:''} — ${ok?'сбежал! 🏃':'ПОПАЛСЯ! 💀'}</div>`;
+      act(()=>{if(ok)p.st.f++;else p.st.x++;addLog(ok?'🏃':'💀',`${pname(p)} ${ok?'сбегает':'не сбегает'} от «${esc(m)}» · 🎲 ${v}${b?(b>0?'+':'')+b:''}`)});
+      setTimeout(()=>step(i+1),650)})
+  })(0);
+}
 function renderDice(){
   const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,25],[72,25],[28,50],[72,50],[28,75],[72,75]]};
   $('#diePips').innerHTML=(PIPS[UI.diceVal]||PIPS[5]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8"/>`).join('');
@@ -1322,7 +1474,7 @@ function renderSheet(){
   $$('select.mut,input.mut',body).forEach(i=>i.disabled=!canEditP(p));$('#sheet').classList.toggle('mine',!canEdit()&&p.id===myPid);
 }
 function renderAll(structural){
-  renderHeader();renderBanner();renderWinner();renderTrack();renderCards(structural);renderSide();renderLog();renderBulk();renderSheet();
+  renderHeader();renderBanner();renderWinner();renderTrack();renderCards(structural);renderSide();renderAuto();renderLog();renderBulk();renderSheet();
   $('#coach').hidden=prefs.coach;
   if(!$('#mShare').hidden)renderShareLive();
   if(!$('#mStats').hidden)renderStats();
@@ -1515,7 +1667,15 @@ document.addEventListener('click',e=>{
     case 'cwin':combatWin();break;
     case 't-go':act(()=>{S.combat.tDur=d;S.combat.tEnd=Date.now()+d*1000;S.phase=1},{snd:'whoosh'});break;
     case 't-stop':act(()=>{S.combat.tEnd=0},{snd:'tick'});break;
-    case 'compact':prefs.compact=!prefs.compact;savePrefs();applyCompact();break;
+    case 'compact':prefs.compact=!prefs.compact;savePrefs();applyCompact();renderCards(true);break;
+    case 'a-tog':{const p=findP(id);if(!p)break;act(()=>{const A=S.auto;if(A.ids.includes(id)){A.ids=A.ids.filter(x=>x!==id);delete A.mods[id]}else{A.ids.push(id);S.phase=1}},{snd:'tick'});$('#autoOut').innerHTML='';break}
+    case 'a-mod':{const p=findP(id);if(!p)break;act(()=>{const v=clamp((S.auto.mods[id]||0)+d,-30,30);if(v)S.auto.mods[id]=v;else delete S.auto.mods[id]},{snd:'tick'});break}
+    case 'a-madd':act(()=>{if(S.auto.mons.length<6)S.auto.mons.push({id:uid(),name:'Монстр '+(S.auto.mons.length+1),str:4})},{snd:'whoosh'});break;
+    case 'am-str':{const m=S.auto.mons.find(x=>x.id===t.dataset.x);if(m)act(()=>{m.str=clamp(m.str+d,1,99)},{snd:'tick'});break}
+    case 'am-del':act(()=>{if(S.auto.mons.length>1)S.auto.mons=S.auto.mons.filter(x=>x.id!==t.dataset.x)},{snd:'tick'});break;
+    case 'a-reward':act(()=>{S.auto.reward=clamp(S.auto.reward+d,1,5)},{snd:'tick'});break;
+    case 'a-clear':act(()=>{S.auto=auto0()},{snd:'tick'});$('#autoOut').innerHTML='';break;
+    case 'a-go':autoFight();break;
     case 'm-add':act(()=>{if(S.combat.extra.length<5){S.combat.extra.push({id:uid(),name:'Бродячий монстр',lvl:1});S.phase=1;addLog('👾','В бой вмешивается бродячий монстр!')}},{snd:'whoosh'});break;
     case 'mx-lvl':{const x=S.combat.extra.find(m=>m.id===t.dataset.x);if(x)act(()=>{x.lvl=clamp(x.lvl+d,1,30)},{snd:'tick'});break}
     case 'mx-del':act(()=>{S.combat.extra=S.combat.extra.filter(m=>m.id!==t.dataset.x)},{snd:'tick'});break;
@@ -1551,10 +1711,10 @@ document.addEventListener('click',e=>{
     case 'set-open':openModal('mSettings');break;
     case 'new-open':openModal('mNew');break;
     case 'new-keep':{const idx=pushUndo('новая партия');
-      act(()=>{S.players.forEach(p=>{p.level=1;p.temp=0;p.items=[];p.flee=0;p.gold=0;p.fx=[];p.st={k:0,h:0,f:0,x:0}});S.startedAt=Date.now();S.round=1;S.phase=0;S.winnerId=null;S.turnId=S.players[0]?.id||null;S.combat=combat0();S.log=[];addLog('🎲','Новая партия! Все герои снова 1 уровня.')},{structural:true,snd:'whoosh'});
+      act(()=>{S.players.forEach(p=>{p.level=1;p.temp=0;p.items=[];p.flee=0;p.gold=0;p.fx=[];p.st={k:0,h:0,f:0,x:0}});S.startedAt=Date.now();S.round=1;S.phase=0;S.winnerId=null;S.turnId=S.players[0]?.id||null;S.combat=combat0();S.auto=auto0();S.log=[];addLog('🎲','Новая партия! Все герои снова 1 уровня.')},{structural:true,snd:'whoosh'});
       closeModals();$('#mWin').hidden=true;undoToast('Начата новая партия.',idx);break}
     case 'new-wipe':{const idx=pushUndo('чистый стол');
-      act(()=>{S.players=[];S.startedAt=Date.now();S.round=1;S.phase=0;S.winnerId=null;S.turnId=null;S.combat=combat0();S.log=[];addLog('🧹','Стол очищен. Ждём новых героев.')},{structural:true,snd:'whoosh'});
+      act(()=>{S.players=[];S.startedAt=Date.now();S.round=1;S.phase=0;S.winnerId=null;S.turnId=null;S.combat=combat0();S.auto=auto0();S.log=[];addLog('🧹','Стол очищен. Ждём новых героев.')},{structural:true,snd:'whoosh'});
       closeModals();$('#mWin').hidden=true;UI.selected.clear();closeSheet();undoToast('Стол очищен.',idx);break}
     case 'win-x':$('#mWin').hidden=true;break;
     case 'win-epic':act(()=>{S.epic=true;S.winnerId=null;addLog('🐉','Эпическая партия! Победа теперь на 20 уровне.')},{structural:true,snd:'whoosh'});$('#mWin').hidden=true;toast('Эпик включён — гонка до 20!',{icon:'🐉',tone:'ok'});break;
@@ -1590,6 +1750,8 @@ document.addEventListener('change',e=>{
     case 'item-preset':{const box=t.closest('[data-add]');if(!box||t.value==='')break;const pr=IPRESETS[+t.value];
       $('input[data-f="new-item-name"]',box).value=pr[0];box.dataset.bonus=pr[1];$('.abv',box).textContent=pr[1];
       $('select[data-f="new-item-slot"]',box).value=pr[2];$('input[data-f="new-item-big"]',box).checked=!!pr[3];snd.tick();break}
+    case 'am-strv':{const m=S.auto.mons.find(x=>x.id===t.dataset.x);if(!m)break;const v=clamp(Math.round(+t.value||1),1,99);t.value=v;act(()=>{m.str=v},{snd:'tick'});break}
+    case 'am-name':{const m=S.auto.mons.find(x=>x.id===t.dataset.x);if(m)act(()=>{m.name=t.value.trim().slice(0,32)||'Монстр'});break}
     case 'mx-name':{const x=S.combat.extra.find(m=>m.id===t.dataset.x);if(x)act(()=>{x.name=t.value.trim().slice(0,32)||'Монстр'});break}
     case 'wake':prefs.wake=t.checked;savePrefs();wake();break;
     case 'm-name':act(()=>{S.combat.name=t.value.trim().slice(0,32)||'Монстр'});break;
@@ -1641,7 +1803,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 try{const p=JSON.parse(localStorage.getItem(LP));if(p&&typeof p==='object')prefs={...prefs,...p}}catch(e){}
 document.documentElement.classList.toggle('fast',prefs.fast);
 document.body.classList.toggle('nohints',!prefs.hints);
-applyCompact();
+applyCompact();renderDice();
 $('#sortSel').value=prefs.sort;
 $('#mPreset').innerHTML='<option value="">— выбрать монстра —</option>'+MPRESETS.map((m,i)=>`<option value="${i}">${esc(m[0])} · ур. ${m[1]}</option>`).join('');
 (function motes(){const box=$('#motes');for(let i=0;i<16;i++){const s=document.createElement('span');const sz=2+Math.random()*2.5;s.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;animation-duration:${14+Math.random()*18}s;animation-delay:-${Math.random()*20}s;opacity:0`;box.appendChild(s)}})();
