@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opa
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
   background:repeating-linear-gradient(90deg,transparent 0 118px,#000 118px 121px)}
-.glow{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(10px);mix-blend-mode:screen}
+.glow{position:fixed;z-index:0;pointer-events:none;border-radius:50%;will-change:transform,opacity}
 .g1{width:60vw;height:60vw;left:-18vw;top:-22vw;background:radial-gradient(circle,rgba(255,154,60,.28),rgba(214,64,42,.10) 45%,transparent 70%);animation:flick 7s ease-in-out infinite}
 .g2{width:52vw;height:52vw;right:-20vw;top:6vh;background:radial-gradient(circle,rgba(154,95,224,.16),rgba(77,159,214,.07) 50%,transparent 70%);animation:flick 11s ease-in-out infinite reverse}
 .g3{width:70vw;height:44vw;left:14vw;bottom:-24vw;background:radial-gradient(circle,rgba(232,181,58,.14),rgba(214,64,42,.08) 50%,transparent 72%);animation:flick 9s ease-in-out infinite}
@@ -87,8 +87,9 @@ input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
 #livePill.eye{color:#bcd8f0;border-color:var(--info)}
 #livePill.pulse{animation:pillp .8s ease}
 @keyframes pillp{0%{box-shadow:0 0 0 0 rgba(232,181,58,.7)}100%{box-shadow:0 0 0 14px transparent}}
-#btnShare{animation:shareglow 3s ease-in-out infinite}
-@keyframes shareglow{0%,100%{box-shadow:0 0 6px rgba(232,181,58,.3)}50%{box-shadow:0 0 18px rgba(232,181,58,.75)}}
+#btnShare{position:relative;box-shadow:0 0 6px rgba(232,181,58,.3)}
+#btnShare::after{content:"";position:absolute;inset:-1.5px;border-radius:inherit;pointer-events:none;box-shadow:0 0 18px rgba(232,181,58,.75);opacity:0;animation:glowop 3s ease-in-out infinite}
+@keyframes glowop{0%,100%{opacity:0}50%{opacity:1}}
 /* ---------- layout ---------- */
 main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:82px 18px 30px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 368px;gap:18px;align-items:start}
@@ -120,8 +121,8 @@ main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:82px 18p
 .tok-in.hop{animation:hop .65s cubic-bezier(.34,1.56,.64,1)}
 @keyframes hop{0%{transform:translateY(0)}35%{transform:translateY(-16px) scale(1.25)}70%{transform:translateY(2px)}100%{transform:translateY(0)}}
 .tok.lead::before{content:"👑";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-.tok.turn{box-shadow:0 0 0 3px rgba(255,154,60,.85),0 0 16px rgba(255,154,60,.8);animation:tokring 1.6s ease-in-out infinite}
-@keyframes tokring{0%,100%{box-shadow:0 0 0 3px rgba(255,154,60,.85),0 0 10px rgba(255,154,60,.6)}50%{box-shadow:0 0 0 4px rgba(255,154,60,1),0 0 22px rgba(255,154,60,.95)}}
+.tok.turn{box-shadow:0 0 0 3px rgba(255,154,60,.85),0 0 10px rgba(255,154,60,.6)}
+.tok.turn::after{content:"";position:absolute;inset:-2.5px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 4px rgba(255,154,60,1),0 0 22px rgba(255,154,60,.95);opacity:0;animation:glowop 1.6s ease-in-out infinite}
 .tok.win{box-shadow:0 0 0 3px var(--gold2),0 0 22px var(--gold)}
 .tok.small{width:26px;height:26px}.tok.small .tok-in{font-size:11px}
 /* ---------- coach / winner ---------- */
@@ -146,8 +147,8 @@ main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:82px 18p
 .pcard:hover{transform:rotate(0) translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 26px rgba(0,0,0,.55),0 0 0 1.5px var(--pc)}
 @keyframes cardin{from{opacity:0;transform:translateY(18px) rotate(-.3deg)}to{opacity:1}}
 .pcard::before{content:"";position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,var(--bg) 48%,var(--parch3) 50%,var(--edge) 52%,transparent 54%);border-radius:0 12px 0 0;opacity:.9}
-.pcard.turn{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5),0 0 0 2.5px var(--torch),0 0 22px rgba(255,154,60,.5);animation:turncard 2s ease-in-out infinite}
-@keyframes turncard{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5),0 0 0 2.5px var(--torch),0 0 14px rgba(255,154,60,.4)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5),0 0 0 2.5px var(--torch),0 0 30px rgba(255,154,60,.75)}}
+.pcard.turn{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5),0 0 0 2.5px var(--torch),0 0 14px rgba(255,154,60,.4)}
+.pcard.turn::after{content:"";position:absolute;inset:-2px;border-radius:14px;pointer-events:none;box-shadow:0 0 30px rgba(255,154,60,.75);opacity:0;animation:glowop 2s ease-in-out infinite}
 .pcard.winner{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5),0 0 0 3px var(--gold),0 0 34px rgba(232,181,58,.8)}
 .turn-ribbon{position:absolute;top:-11px;left:14px;background:linear-gradient(180deg,#ff9a3c,#e0742a);color:#3a1c05;font-size:10.5px;font-weight:800;letter-spacing:1.2px;padding:3px 11px;border-radius:99px;border:1.5px solid #8a4a12;box-shadow:0 3px 8px rgba(0,0,0,.4);text-transform:uppercase}
 .seal{position:absolute;top:-13px;right:22px;width:42px;height:42px;display:grid;place-items:center;font-size:19px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--sc) 70%,#fff),var(--sc) 65%);border-radius:46% 54% 48% 52%/52% 46% 54% 48%;transform:rotate(9deg);box-shadow:0 3px 8px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.3);border:1.5px solid rgba(0,0,0,.25)}
