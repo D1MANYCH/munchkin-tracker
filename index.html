@@ -1282,7 +1282,7 @@ document.addEventListener('click',e=>{
     case 'bb-plus':{const p=cur();if(!p)break;if(p.level>=winLevel())break;act(()=>gainLevel(p,1),{snd:'up'});levelFx(p,true);break}
     case 'temp':{const p=findP(id);if(!p)break;act(()=>{p.temp=clamp(p.temp+d,-20,30)},{snd:'tick'});break}
     case 'temp0':{const p=findP(id);if(!p||!p.temp)break;act(()=>{p.temp=0},{snd:'tick'});break}
-    case 'gender':{const p=findP(id);if(!p)break;act(()=>{p.gender=p.gender==='m'?'f':'m';addLog('🔄',`${pname(p)} теперь ${p.gender==='m'?'мужчина ♂':'женщина ♀`} )},{snd:'tick'});break}
+    case 'gender':{const p=findP(id);if(!p)break;act(()=>{p.gender=p.gender==='m'?'f':'m';addLog('🔄',`${pname(p)} теперь ${p.gender==='m'?'мужчина ♂':'женщина ♀'}` )},{snd:'tick'});break}
     case 'sheet':openSheet(id);break;
     case 'sheet-x':closeSheet();break;
     case 'items':UI.itemsOpen.has(id)?UI.itemsOpen.delete(id):UI.itemsOpen.add(id);renderCards(true);renderSheet();break;
