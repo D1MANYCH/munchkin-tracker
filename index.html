@@ -142,10 +142,14 @@ main{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:82px 18p
 .btn.toggled{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ink);border-color:#8a6226}
 /* ---------- cards ---------- */
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:15px}
-.pcard{position:relative;background:linear-gradient(165deg,var(--parch4) 0%,var(--parch) 45%,var(--parch2) 100%);color:var(--ink);border:2px solid var(--edge);border-radius:14px;padding:14px 14px 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5);transform:rotate(-.3deg);transition:transform .25s,box-shadow .25s;animation:cardin .5s backwards}
+.pcard{position:relative;isolation:isolate;background:linear-gradient(165deg,var(--parch4) 0%,var(--parch) 45%,var(--parch2) 100%);color:var(--ink);border:2px solid var(--edge);border-radius:14px;padding:14px 14px 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5);transform:rotate(-.3deg);transition:transform .2s ease-out;animation:cardin .5s backwards}
 .pcard:nth-child(even){transform:rotate(.3deg)}
-.pcard:hover{transform:rotate(0) translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 26px rgba(0,0,0,.55),0 0 0 1.5px var(--pc)}
-@keyframes cardin{from{opacity:0;transform:translateY(18px) rotate(-.3deg)}to{opacity:1}}
+@media (hover:hover){.pcard:hover{transform:rotate(0) translateY(-3px);outline:1.5px solid var(--pc);outline-offset:0}}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) rotate(-.3deg)}}
+body.compact #cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+body.compact .pc-selects,body.compact .temprow,body.compact .items-head,body.compact .items-body,body.compact .perk,body.compact .pc-foot,body.compact .sbrk,body.compact .pips{display:none!important}
+body.compact .pc-core{margin-bottom:0}
+body.compact .strrow .snum{font-size:26px}
 .pcard::before{content:"";position:absolute;top:0;right:0;width:26px;height:26px;background:linear-gradient(225deg,var(--bg) 48%,var(--parch3) 50%,var(--edge) 52%,transparent 54%);border-radius:0 12px 0 0;opacity:.9}
 .pcard.turn{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 7px 18px rgba(0,0,0,.5),0 0 0 2.5px var(--torch),0 0 14px rgba(255,154,60,.4)}
 .pcard.turn::after{content:"";position:absolute;inset:-2px;border-radius:14px;pointer-events:none;box-shadow:0 0 30px rgba(255,154,60,.75);opacity:0;animation:glowop 2s ease-in-out infinite}
@@ -267,6 +271,13 @@ body.nohints .perk{display:none}
 .verdict.bad{background:rgba(207,59,42,.18);border-color:var(--bad);color:#ffb8aa}
 .verdict.idle{background:rgba(0,0,0,.2);border-color:var(--wood3);color:var(--steel);font-weight:500}
 .cbtns{display:flex;gap:7px}
+.mtimer{display:flex;align-items:center;gap:6px;margin-bottom:9px;font-size:11.5px;color:var(--steel);font-weight:600}
+.mtimer[hidden]{display:none}
+.mtimer .btn{padding:5px 9px;font-size:12px}
+.tbar{position:relative;flex:1;height:26px;border-radius:9px;border:1.5px solid var(--wood3);background:rgba(0,0,0,.3);overflow:hidden}
+.tbar i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(90deg,var(--bad),var(--torch))}
+.tbar b{position:relative;display:grid;place-items:center;height:100%;font-size:13px;color:var(--parch)}
+.tbar.done i{background:var(--bad);animation:glowop .6s ease-in-out 3}
 .cbtns .btn{flex:1;font-size:12.5px;padding:9px 6px}
 #fleeOut{margin-top:8px;font-size:12.5px;line-height:1.7}
 #fleeOut .ok{color:#b8f0a8}#fleeOut .bad{color:#ffb8aa}
@@ -483,6 +494,7 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
           <option value="strength">По силе ↓</option>
           <option value="name">По имени А–Я</option>
         </select>
+        <button class="btn sm" id="btnCompact" data-a="compact" title="Краткий вид: только уровень и сила">▭ Кратко</button>
         <button class="btn sm" id="btnSelectMode" data-a="sel-mode">☑ Выбрать</button>
         <button class="btn gold sm mut" data-a="add-open">＋ Герой</button>
       </div>
@@ -517,6 +529,8 @@ html.fast *,html.fast *::before,html.fast *::after{animation-duration:.01ms!impo
           <div class="vs">VS</div>
           <div class="side"><b id="cMonTotal">0</b><small>МОНСТР</small></div>
         </div>
+        <div class="mtimer" id="mTimerIdle">⏳ Подсер:<button class="btn sm mut" data-a="t-go" data-d="15">15с</button><button class="btn sm mut" data-a="t-go" data-d="30">30с</button><button class="btn sm mut" data-a="t-go" data-d="60">60с</button></div>
+        <div class="mtimer" id="mTimerRun" hidden><div class="tbar" id="tBar"><i></i><b></b></div><button class="btn sm mut" data-a="t-stop" title="Остановить">✕</button></div>
         <div class="verdict idle" id="cVerdict">Добавьте героев — и в бой!</div>
         <div class="cbtns">
           <button class="btn green mut" id="btnCombatWin" data-a="cwin">🏆 Победа!</button>
@@ -749,7 +763,7 @@ function opts(map,cur){return Object.entries(map).map(([k,v])=>{const label=Arra
 
 /* ================= STATE ================= */
 let S,role='host',myPid=null;
-let prefs={wake:true,sound:true,fast:false,hints:true,areset:true,sort:'order',coach:false};
+let prefs={wake:true,sound:true,fast:false,hints:true,areset:true,sort:'order',coach:false,compact:false};
 const UI={search:'',selectMode:false,selected:new Set(),sheetId:null,itemsOpen:new Set(),rolling:false,diceHist:[],diceVal:5,winShown:null,undo:[],toastN:0,toastFns:{},addG:'m',addC:PAL[0],hosting:false,hostCode:null,conns:new Map(),bus:null,busBase:'',hostSid:null,netTick:null,conn:null,peerGen:0,roomCode:null,liveLost:false,bcLive:false,snapTime:null,snapRoom:null,link:'',orderTimer:null,lastDeny:0,dragId:null,shareTab:'link',fleeing:false};
 function itemBonus(p){return p.items.filter(i=>i.on).reduce((s,i)=>s+i.bonus,0)}
 function fxBonus(p){return (p.fx||[]).reduce((s,f)=>s+f.val,0)}
@@ -759,8 +773,8 @@ function fleeBonus(p){return (p.race==='elf'?1:0)+(p.flee||0)}
 function maxLvl(){return winLevel()-1}
 function fmtDur(ms){const m=Math.max(0,Math.round(ms/60000));return m<60?m+' мин':Math.floor(m/60)+' ч '+String(m%60).padStart(2,'0')+' мин'}
 const FXDUR={combat:'до конца боя',turn:'до конца хода',perm:'пока не снимут'};
-function combat0(){return {name:'Гарпистки',lvl:4,bonus:0,helperId:null,reward:1,treasure:2,extra:[]}}
-function endCombat(ps){ps.forEach(p=>{if(p)p.fx=p.fx.filter(f=>f.dur!=='combat')});S.combat.extra=[]}
+function combat0(){return {name:'Гарпистки',lvl:4,bonus:0,helperId:null,reward:1,treasure:2,extra:[],tEnd:0,tDur:0}}
+function endCombat(ps){ps.forEach(p=>{if(p)p.fx=p.fx.filter(f=>f.dur!=='combat')});S.combat.extra=[];S.combat.tEnd=0}
 function winLevel(){return S.epic?20:10}
 function cur(){return S.players.find(p=>p.id===S.turnId)||S.players[0]||null}
 function turnIdx(){const i=S.players.findIndex(p=>p.id===S.turnId);return i<0?0:i}
@@ -794,7 +808,7 @@ function seed(){
 function migrate(raw){
   const d=seed(),s=(raw&&typeof raw==='object')?raw:{};
   const out={v:1,startedAt:+s.startedAt||Date.now(),rev:+s.rev||1,updatedAt:+s.updatedAt||Date.now(),epic:!!s.epic,round:clamp(+s.round||1,1,999),phase:clamp(+s.phase||0,0,3),winnerId:null,
-    combat:{name:String(s.combat?.name??'Гарпистки').slice(0,32),lvl:clamp(+s.combat?.lvl||1,1,30),bonus:clamp(+s.combat?.bonus||0,-20,40),helperId:s.combat?.helperId||null,reward:clamp(+s.combat?.reward||1,1,5),treasure:clamp(+s.combat?.treasure??2,0,10),extra:(Array.isArray(s.combat?.extra)?s.combat.extra:[]).slice(0,5).map(x=>({id:String(x?.id||uid()),name:String(x?.name||'Монстр').slice(0,32),lvl:clamp(+x?.lvl||1,1,30)}))},
+    combat:{name:String(s.combat?.name??'Гарпистки').slice(0,32),lvl:clamp(+s.combat?.lvl||1,1,30),bonus:clamp(+s.combat?.bonus||0,-20,40),helperId:s.combat?.helperId||null,reward:clamp(+s.combat?.reward||1,1,5),treasure:clamp(+s.combat?.treasure??2,0,10),extra:(Array.isArray(s.combat?.extra)?s.combat.extra:[]).slice(0,5).map(x=>({id:String(x?.id||uid()),name:String(x?.name||'Монстр').slice(0,32),lvl:clamp(+x?.lvl||1,1,30)})),tEnd:+s.combat?.tEnd||0,tDur:clamp(+s.combat?.tDur||0,0,120)},
     players:[],log:[]};
   const seen=new Set();
   (Array.isArray(s.players)?s.players:[]).slice(0,12).forEach(p=>{
@@ -1155,6 +1169,21 @@ function renderWinner(){
   w.hidden=false;
   w.innerHTML=`<span style="font-size:20px">🏆</span><span><b>${esc(p.name)}</b> побеждает — ${winLevel} уровень взят!</span><span class="sp"></span><button class="btn sm mut" data-a="win-epic">🐉 Эпик до 20</button><button class="btn sm mut" data-a="new-open">↺ Новая партия</button>`;
 }
+function applyCompact(){document.body.classList.toggle('compact',prefs.compact);$('#btnCompact').classList.toggle('toggled',prefs.compact)}
+function renderTimer(){
+  const c=S.combat,run=c.tEnd>0;
+  $('#mTimerIdle').hidden=run;$('#mTimerRun').hidden=!run;
+  if(!run){cancelAnimationFrame(UI.tRaf);UI.tRaf=0;UI.tDone=0;return}
+  if(UI.tDone!==c.tEnd)$('#tBar').classList.remove('done');
+  if(!UI.tRaf)UI.tRaf=requestAnimationFrame(tickTimer);
+}
+function tickTimer(){
+  UI.tRaf=0;const c=S.combat;if(!c.tEnd)return;
+  const raw=c.tEnd-Date.now(),left=Math.max(0,raw),bar=$('#tBar'),sec=Math.ceil(left/1000);
+  $('i',bar).style.transform=`scaleX(${c.tDur?left/(c.tDur*1000):0})`;
+  if(left>0){$('b',bar).textContent='⏳ '+sec+' с';if(sec<=5&&sec!==UI.tLast){UI.tLast=sec;snd.tick()}UI.tRaf=requestAnimationFrame(tickTimer)}
+  else if(UI.tDone!==c.tEnd){UI.tDone=c.tEnd;UI.tLast=0;bar.classList.add('done');$('b',bar).textContent='⌛ Время вышло!';if(raw>-3000)snd.bad()}
+}
 function renderSide(){
   const a=cur();
   $('#turnRound').textContent='раунд '+S.round+' · ход '+(turnIdx()+1)+'/'+S.players.length;
@@ -1181,6 +1210,7 @@ function renderSide(){
     if(!win&&tie)v.textContent='Ничья не в вашу пользу — воин бы победил…';
     winBtn.disabled=!win;winBtn.textContent=`🏆 Победа! (+${S.combat.reward} ур.)`}
   $('#btnFlee').disabled=!a||UI.fleeing;
+  renderTimer();
   $$('#side select.mut,#side input.mut').forEach(i=>i.disabled=!canEdit());
   $('#bbName').textContent=a?a.name:'—';
   $('#bbName').style.color=a?a.color:'';
@@ -1482,6 +1512,9 @@ document.addEventListener('click',e=>{
     case 'dice':rollDice();break;
     case 'flee':doFlee();break;
     case 'cwin':combatWin();break;
+    case 't-go':act(()=>{S.combat.tDur=d;S.combat.tEnd=Date.now()+d*1000;S.phase=1},{snd:'whoosh'});break;
+    case 't-stop':act(()=>{S.combat.tEnd=0},{snd:'tick'});break;
+    case 'compact':prefs.compact=!prefs.compact;savePrefs();applyCompact();break;
     case 'm-add':act(()=>{if(S.combat.extra.length<5){S.combat.extra.push({id:uid(),name:'Бродячий монстр',lvl:1});S.phase=1;addLog('👾','В бой вмешивается бродячий монстр!')}},{snd:'whoosh'});break;
     case 'mx-lvl':{const x=S.combat.extra.find(m=>m.id===t.dataset.x);if(x)act(()=>{x.lvl=clamp(x.lvl+d,1,30)},{snd:'tick'});break}
     case 'mx-del':act(()=>{S.combat.extra=S.combat.extra.filter(m=>m.id!==t.dataset.x)},{snd:'tick'});break;
@@ -1607,6 +1640,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventLis
 try{const p=JSON.parse(localStorage.getItem(LP));if(p&&typeof p==='object')prefs={...prefs,...p}}catch(e){}
 document.documentElement.classList.toggle('fast',prefs.fast);
 document.body.classList.toggle('nohints',!prefs.hints);
+applyCompact();
 $('#sortSel').value=prefs.sort;
 $('#mPreset').innerHTML='<option value="">— выбрать монстра —</option>'+MPRESETS.map((m,i)=>`<option value="${i}">${esc(m[0])} · ур. ${m[1]}</option>`).join('');
 (function motes(){const box=$('#motes');for(let i=0;i<16;i++){const s=document.createElement('span');const sz=2+Math.random()*2.5;s.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;animation-duration:${14+Math.random()*18}s;animation-delay:-${Math.random()*20}s;opacity:0`;box.appendChild(s)}})();
